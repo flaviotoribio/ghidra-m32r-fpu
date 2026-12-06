@@ -42,6 +42,11 @@ java tools/PcodeDiff.java local/harness/out/reference/v2 local/harness/out/candi
 tools/harness.sh test candidate v2
 ```
 
+```bash
+# 6. analyze the corpus, then assemble the text of its instructions and compare the bytes
+tools/harness.sh assemble candidate v2
+```
+
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME`
 override the Ghidra and JDK locations.
 
@@ -87,3 +92,18 @@ missing instruction.
 `tests/instructions.tsv` holds one case per line: a short instruction sequence, the state before
 and the state expected after, computed by hand from the manual. `harness.sh test` runs them in
 Ghidra's p-code emulator and prints the failures and a count. They need no ROM.
+
+## Assembler round trip
+
+`harness.sh assemble` analyzes each ROM and feeds the text of its instructions back to Ghidra's
+assembler, up to three samples of every instruction form, with the context the program has at
+the instruction. It prints the totals and every form that did not give its own bytes:
+
+| Outcome | Meaning |
+|---|---|
+| `SAME_BYTES` | the text assembles to the original bytes |
+| `OTHER_ENCODING_CHOSEN` | the assembler prefers another encoding of the same instruction, and the original one is among those it offers |
+| `DIFFERENT_BYTES` | the original bytes are not among the encodings the assembler offers |
+| `NOT_ASSEMBLED` | the assembler rejects the text |
+
+The last two are defects of the language.

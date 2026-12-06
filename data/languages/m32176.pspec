@@ -5,6 +5,34 @@
 <processor_spec>
 	<programcounter register="PC"/>
 
+	<!-- Every context field has a value from the start, so that the assembler knows the whole
+	     context. The analyzers and the decoder change them where they apply. -->
+	<context_data>
+		<context_set space="mem">
+			<set name="fp_base" val="0"/>
+			<set name="fp_base_valid" val="0"/>
+			<set name="jump_table_step" val="0"/>
+			<set name="context_unused" val="0"/>
+		</context_set>
+	</context_data>
+
+	<!-- Other names the registers go by, and how they are grouped in register lists. -->
+	<register_data>
+		<register name="FP" alias="R13"/>
+		<register name="R14" alias="LR"/>
+		<register name="SP" alias="R15"/>
+		<register name="PSW" group="Control"/>
+		<register name="C" group="Control"/>
+		<register name="SPI" group="Control"/>
+		<register name="SPU" group="Control"/>
+		<register name="BPC" group="Control"/>
+		<register name="FPSR" group="Control"/>
+		<register name="LOCK" group="Control"/>
+		<register name="ACC" group="Accumulator"/>
+		<register name="ACCH" group="Accumulator"/>
+		<register name="ACCL" group="Accumulator"/>
+	</register_data>
+
 	<!-- The interrupt controller puts the address of a table entry in IVECT; the handler of an
 	     external interrupt reads it. Used by the interrupt vector analyzer. -->
 	<properties>

@@ -110,6 +110,21 @@ The base is part of how an instruction is decoded, so it has to be known before 
 disassembled. To set it in a program that auto-analysis will not run on, use
 `tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
 
+## Assembler
+
+Ghidra generates its assembler ("Patch Instruction") from the language, and every instruction
+form assembles back to its own bytes. Where an instruction has two encodings the assembler picks
+the shorter one: a `BL` or `BRA` that fits in 8 bits, an `LDI` whose value fits in 8 bits.
+
+The FP-relative forms depend on the FP base of the program, so they assemble only where that base
+is set. The form `@(disp,FP)` assembles anywhere and gives the same bytes.
+
+## Register names
+
+R13, R14 and R15 are named `FP`, `R14` and `SP`; Ghidra also accepts `R13`, `LR` and `R15` for
+them. The condition bit is the register `C`. The bits of `PSW` and `FPSR` have no names of their
+own: a register in a Ghidra language is at least a byte wide.
+
 ## Special function registers
 
 The per-MCU processor specs name every special function register with its size and a one-line

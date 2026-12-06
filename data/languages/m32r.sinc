@@ -56,6 +56,9 @@ define register offset=0x200 size=8 [ contextreg ];
 # BL to the next word marks the ADD (step 1), that ADD marks the JMP (step 2), and the marked
 # JMP R14 is then an indirect jump instead of the function return.
 #
+# context_unused names the rest of the context register only so that it can be given a value:
+# Ghidra's assembler needs every bit of the context to be known.
+#
 # Programs that keep a fixed data base address in FP for their whole run can have FP-relative
 # operands shown and resolved as absolute addresses. fp_base_valid enables this; fp_base is the
 # value FP holds.
@@ -63,6 +66,7 @@ define context contextreg
 	fp_base       = (0,31) noflow
 	fp_base_valid = (32,32) noflow
 	jump_table_step = (33,34) noflow
+	context_unused  = (35,63) noflow
 ;
 
 # ---------------------------------------------------------------------------------------------

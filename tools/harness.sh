@@ -27,6 +27,7 @@ usage() {
 		  harness.sh run <set> <profile> [rom] [nodecomp]
 		  harness.sh replay <reference set>/<profile> <set> <profile> [rom]
 		  harness.sh test <set> <profile>
+		  harness.sh assemble <set> <profile> [rom]
 		  harness.sh summary <set>/<profile>
 		  harness.sh diff <set>/<profile> <set>/<profile>
 	USAGE
@@ -89,7 +90,8 @@ snapshot_module_set() { # <set> <extension-dir>...
 
 # Sets language, compiler, result_dir, project_dir, settings_dir and cache_dir for one ROM.
 # Returns 1 when the profile has no language for it.
-prepare_rom() { # <set> <profile> <rom name> <fp> <mcu>
+prepare_rom() { # <set> <profile> <rom name> <fp> <mcu> [results label, default: the profile]
+	local results_label="${6:-$2}"
 	local language_row
 	language_row="$(find_language "$2" "$4" "$5")"
 	if [ -z "$language_row" ]; then
@@ -98,9 +100,9 @@ prepare_rom() { # <set> <profile> <rom name> <fp> <mcu>
 	fi
 	language="${language_row%%	*}"
 	compiler="${language_row##*	}"
-	result_dir="$RESULTS_DIR/$1/$2/$3"
-	project_dir="$WORK_DIR/proj/$1-$2-$3"
-	cache_dir="$WORK_DIR/cache/$1-$2-$3"
+	result_dir="$RESULTS_DIR/$1/$results_label/$3"
+	project_dir="$WORK_DIR/proj/$1-$results_label-$3"
+	cache_dir="$WORK_DIR/cache/$1-$results_label-$3"
 	settings_dir="$WORK_DIR/xdg/$1"
 	rm -rf "$result_dir" "$project_dir"
 	mkdir -p "$result_dir" "$project_dir"
@@ -147,6 +149,23 @@ analyze_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <dump mode>
 		return 1
 	fi
 	echo "OK   $rom  $language  $(summary_value "$result_dir/summary.txt" functions) functions"
+}
+
+# Analyzes the ROM, then assembles the text of its instructions and compares the bytes.
+assemble_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path>
+	local rom="$3" rom_path="$6"
+	local language compiler result_dir project_dir settings_dir cache_dir
+	prepare_rom "$1" "$2" "$rom" "$4" "$5" "$2-assembler" || return 0
+
+	local report="$result_dir/assembler.txt"
+	run_headless "$rom_path" "" "" AssemblerRoundTrip.java "$report"
+
+	if [ ! -s "$report" ]; then
+		echo "FAIL $rom  $language  (see $result_dir/ghidra.log)"
+		return 1
+	fi
+	echo "$rom  $(tail -1 "$report")"
+	grep -v '^TOTAL' "$report" || true
 }
 
 # Decodes the instructions of a reference result with another language, without analysis.
@@ -229,6 +248,11 @@ run_corpus() { # <set> <profile> [rom] [nodecomp]
 	for_each_rom "$only_rom" analyze_rom "$1" "$2" "$dump_mode"
 }
 
+assemble_corpus() { # <set> <profile> [rom]
+	[ $# -ge 2 ] || usage
+	for_each_rom "${3:-}" assemble_rom "$1" "$2" ""
+}
+
 replay_corpus() { # <reference set>/<profile> <set> <profile> [rom]
 	[ $# -ge 3 ] || usage
 	local reference_results="$RESULTS_DIR/$1"
@@ -296,6 +320,7 @@ case "$command" in
 	run) run_corpus "$@" ;;
 	replay) replay_corpus "$@" ;;
 	test) test_instructions "$@" ;;
+	assemble) assemble_corpus "$@" ;;
 	summary) print_summary "$@" ;;
 	diff) compare_results "$@" ;;
 	*) usage ;;

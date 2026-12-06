@@ -2,13 +2,22 @@
 
 Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 32185 / 32186).
 
-## Language
+## Languages
 
-| ID | Compiler spec | Contents |
-|---|---|---|
-| `m32r:BE:32:v2` | `mitsu` | the core: every instruction of the M32R-FPU Software Manual, the EIT vector entries, no peripherals |
+| ID | Contents |
+|---|---|
+| `m32r:BE:32:v2` | the core: every instruction of the M32R-FPU Software Manual and the EIT vector entries, no peripherals |
+| `m32r:BE:32:v2-32176` | the core + memory map and interrupt sources of the 32176 group |
+| `m32r:BE:32:v2-32186` | the core + memory map and interrupt sources of the 32185 / 32186 group |
 
-The `mitsu` compiler spec passes the first four arguments in R0..R3 and returns in R0.
+All share one compiled definition. The compiler spec `mitsu` passes the first four arguments in
+R0..R3 and returns in R0.
+
+## Analyzers
+
+| Analyzer | What it does |
+|---|---|
+| M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`. Needs one of the per-MCU languages. |
 
 ## What is modelled
 
@@ -30,7 +39,7 @@ division by zero and of out-of-range float conversions, FPSR updates and floatin
 |---|---|
 | `data/languages/` | SLEIGH source, `.ldefs`, per-MCU `.pspec`, `.cspec` |
 | `data/manuals/` | instruction to manual page index |
-| `src/main/java/` | analyzers (fp base, interrupt vectors) |
+| `src/main/java/` | analyzers |
 | `tools/` | Java single-file tools (pspec generator, test harness) |
 | `tests/` | regression corpus list and expected outputs |
 | `docs/` | notes and change log |

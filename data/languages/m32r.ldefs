@@ -12,4 +12,26 @@
 		<description>Renesas M32R-FPU</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
 	</language>
+	<language processor="m32r"
+	          endian="big"
+	          size="32"
+	          variant="v2-32176"
+	          version="1.0"
+	          slafile="m32r.sla"
+	          processorspec="m32176.pspec"
+	          id="m32r:BE:32:v2-32176">
+		<description>Renesas M32R-FPU, 32176 group</description>
+		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+	</language>
+	<language processor="m32r"
+	          endian="big"
+	          size="32"
+	          variant="v2-32186"
+	          version="1.0"
+	          slafile="m32r.sla"
+	          processorspec="m32186.pspec"
+	          id="m32r:BE:32:v2-32186">
+		<description>Renesas M32R-FPU, 32185 / 32186 group</description>
+		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+	</language>
 </language_definitions>

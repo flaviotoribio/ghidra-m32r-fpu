@@ -70,11 +70,14 @@ Where a microcomputer uses the language of another, the registers and interrupt 
 
 Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.
 
+Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `data/patterns/`. It finds the functions nothing refers to directly, such as those reached only through tables of pointers or not called at all. A function is taken to start at a word boundary after the return of the function before it: at once when it begins by saving registers or making room on the stack, and otherwise only if the code is valid up to its own returns and no other function has claimed it by the end of the analysis. Two instructions that only begin a function (`PUSH R14` followed by `ADDI SP,#-n`, another `PUSH` or `NOP`) are also taken at any word boundary, whatever comes before them, under the same two conditions.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `data/languages/` | SLEIGH source, `.ldefs`, per-MCU `.pspec`, `.cspec` |
+| `data/patterns/` | function start patterns |
 | `data/manuals/` | instruction to manual page index |
 | `src/main/java/` | analyzers |
 | `tools/` | the processor spec generator, the test harness and its helpers |

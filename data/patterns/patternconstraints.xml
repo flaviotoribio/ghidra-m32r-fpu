@@ -1,0 +1,11 @@
+<patternconstraints>
+  <language id="m32r:BE:32:v2">
+    <patternfile>m32r_patterns.xml</patternfile>
+  </language>
+  <language id="m32r:BE:32:v2-32176">
+    <patternfile>m32r_patterns.xml</patternfile>
+  </language>
+  <language id="m32r:BE:32:v2-32192">
+    <patternfile>m32r_patterns.xml</patternfile>
+  </language>
+</patternconstraints>

@@ -1,0 +1,93 @@
+<patternlist>
+
+  <!--
+    Functions start at a word boundary, and most of them right after the return of the function
+    before them. totalbits and postbits are the least number of fixed bits a pattern must have.
+  -->
+
+  <!-- After a return: code that saves registers or makes room on the stack. -->
+  <patternpairs totalbits="24" postbits="8">
+    <prepatterns>
+      <data>0....... ........ 0x1f 0xce</data>              <!-- 16-bit instruction, RET -->
+      <data>0x1f 0xce 0xf0 0x00</data>                      <!-- RET | NOP -->
+      <data>0x1f 0xce 0x70 0x00</data>                      <!-- RET, NOP -->
+    </prepatterns>
+    <postpatterns>
+      <data>0x2e 0x7f</data>                                <!-- PUSH R14 -->
+      <data>00101... 0x7f</data>                            <!-- PUSH R8..R15 -->
+      <data>0x4f 1.......</data>                            <!-- ADDI SP,#-n -->
+      <align mark="0" bits="2"/>
+      <funcstart/>
+    </postpatterns>
+  </patternpairs>
+
+  <!--
+    After a return: any other code that is valid up to its own returns and that no function has
+    claimed by the end of the analysis. FFFF, the first halfword of erased flash, is left out.
+  -->
+  <patternpairs totalbits="16" postbits="0">
+    <prepatterns>
+      <data>0....... ........ 0x1f 0xce</data>
+      <data>0x1f 0xce 0xf0 0x00</data>
+      <data>0x1f 0xce 0x70 0x00</data>
+    </prepatterns>
+    <postpatterns>
+      <data>0....... ........</data>
+      <data>10...... ........</data>
+      <data>110..... ........</data>
+      <data>1110.... ........</data>
+      <data>11110... ........</data>
+      <data>111110.. ........</data>
+      <data>1111110. ........</data>
+      <data>11111110 ........</data>
+      <data>0xff 0.......</data>
+      <data>0xff 10......</data>
+      <data>0xff 110.....</data>
+      <data>0xff 1110....</data>
+      <data>0xff 11110...</data>
+      <data>0xff 111110..</data>
+      <data>0xff 1111110.</data>
+      <data>0xff 11111110</data>
+      <align mark="0" bits="2"/>
+      <possiblefuncstart validcode="subroutine"/>
+    </postpatterns>
+  </patternpairs>
+
+  <!--
+    After a 32-bit BRA, which ends a function that hands over to another one. Data often holds FF
+    bytes too, so only the clearest starts are taken, and only if they are valid code.
+  -->
+  <patternpairs totalbits="24" postbits="8">
+    <prepatterns>
+      <data>0xff ........ ........ ........</data>          <!-- BRA with a 24-bit displacement -->
+    </prepatterns>
+    <postpatterns>
+      <data>0x2e 0x7f</data>                                <!-- PUSH R14 -->
+      <data>00101... 0x7f</data>                            <!-- PUSH R8..R15 -->
+      <data>0x4f 1.......</data>                            <!-- ADDI SP,#-n -->
+      <data>0x1f 0xce</data>                                <!-- RET: an empty function -->
+      <align mark="0" bits="2"/>
+      <possiblefuncstart validcode="subroutine"/>
+    </postpatterns>
+  </patternpairs>
+  <!--
+    Anywhere, whatever comes before (data, padding): two instructions that only begin a function.
+    Taken if valid and if no function has claimed them by the end of the analysis.
+  -->
+  <pattern>
+    <data>0x2e 0x7f 0x4f 1.......</data>                    <!-- PUSH R14; ADDI SP,#-n -->
+    <align mark="0" bits="2"/>
+    <possiblefuncstart validcode="subroutine"/>
+  </pattern>
+  <pattern>
+    <data>0x2e 0x7f 0010.... 0x7f</data>                    <!-- PUSH R14; PUSH Rn -->
+    <align mark="0" bits="2"/>
+    <possiblefuncstart validcode="subroutine"/>
+  </pattern>
+  <pattern>
+    <data>0x2e 0x7f 0xf0 0x00</data>                        <!-- PUSH R14; NOP -->
+    <align mark="0" bits="2"/>
+    <possiblefuncstart validcode="subroutine"/>
+  </pattern>
+
+</patternlist>

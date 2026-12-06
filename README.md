@@ -82,7 +82,8 @@ Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `d
 | `data/languages/` | SLEIGH source, `.ldefs`, per-MCU `.pspec`, `.cspec` |
 | `data/patterns/` | function start patterns |
 | `data/manuals/` | index of the instruction pages of the software manual |
-| `src/main/java/` | analyzers |
+| `ghidra_scripts/` | scripts for the Script Manager |
+| `src/main/java/` | analyzers and what the scripts share with them |
 | `tools/` | the processor spec generator, the test harness and its helpers |
 | `tests/` | regression corpus list and expected outputs |
 | `docs/` | guides |
@@ -98,11 +99,24 @@ Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `d
 
 Programs that keep a fixed data base address in FP (R13) can have FP-relative operands shown and resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)`. The base is a property of the program, not of the language: it is stored in the context fields `fp_base` and `fp_base_valid`. The "M32R FP Base" analyzer finds it during auto-analysis. Without a base, the operands are shown as `@(disp,FP)`.
 
-The base is part of how an instruction is decoded, so it has to be known before the program is disassembled. To set it in a program that auto-analysis will not run on, use `tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
+The base is part of how an instruction is decoded. To set or change it by hand, run the script `SetFpBase.java` (see "Scripts" below): it asks for the address, and in a program that already has instructions it decodes them again with the new base.
+
+## Scripts
+
+The module adds two scripts to Ghidra's Script Manager (Window → Script Manager, category "M32R"). Run one with a double click; it asks for what it needs in dialogs. Ticking a script's "In Tool" box in the Script Manager also puts it in the menu Tools → M32R.
+
+| Script | What it does |
+|---|---|
+| `SetFpBase.java` | Sets or changes the address FP holds. Suggests the current one. |
+| `ChangeLanguage.java` | Moves the program to another language of the processor: asks for the language, the compiler and the FP base, then shows what it will do and asks to confirm. |
+
+Both decode the instructions of the program again, at the same addresses. For that the program must be open with exclusive access (not shared with another user or tool), and the change cannot be undone, so have a backup.
+
+Without a user interface the same scripts take their answers as arguments: `SetFpBase.java <base in hex>` and `ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`.
 
 ## Moving a program from another M32R language
 
-A program disassembled with another M32R language can be moved to one of these without losing its annotations. The module brings the translators Ghidra needs for the M32R languages published before it (`data/languages/translators/`), and the script `tools/ghidra_scripts/ChangeLanguage.java` does the move. The steps, the languages covered and what changes in the program are in [docs/moving-a-program.md](docs/moving-a-program.md).
+A program disassembled with another M32R language can be moved to one of these without losing its annotations. The module brings the translators Ghidra needs for the M32R languages published before it (`data/languages/translators/`), and the script `ChangeLanguage.java` does the move (see "Scripts" above). The steps, the languages covered and what changes in the program are in [docs/moving-a-program.md](docs/moving-a-program.md).
 
 ## Processor manual
 

@@ -46,7 +46,7 @@ tools/harness.sh assemble candidate v2
 
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME` override the Ghidra and JDK locations.
 
-A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column with `tools/ghidra_scripts/SetFpBase.java`.
+A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column with `ghidra_scripts/SetFpBase.java`.
 
 ## Two kinds of comparison
 

@@ -39,6 +39,7 @@
 	<!-- The interrupt controller puts the address of a table entry in IVECT; the handler of an
 	     external interrupt reads it. Used by the interrupt vector analyzer. -->
 	<properties>
+		<property key="resetContextOnUpgrade" value="true"/>
 		<property key="icuVectorRegister" value="0x800000"/>
 		<property key="icuVectorTableStart" value="0x94"/>
 		<property key="icuVectorTableEnd" value="0x13B"/>

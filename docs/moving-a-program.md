@@ -21,7 +21,7 @@ A program disassembled with another M32R language can be moved to one of the lan
    </language_translation>
    ```
 
-2. Use the script and not "Set Language" alone: the menu changes the language but cannot set the FP base, which has to be known when the instructions are decoded again. Open the program with exclusive access and run `tools/ghidra_scripts/ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`. It changes the language, sets the FP base and disassembles every instruction again at the same address. Give the FP base when the old language resolved FP-relative operands with a fixed one.
+2. Use the script and not "Set Language" alone: the menu changes the language but cannot set the FP base, which has to be known when the instructions are decoded again. Open the program with exclusive access, open the Script Manager (Window → Script Manager), pick the category "M32R" and double-click `ChangeLanguage.java`. It asks for the new language, the compiler and the FP base, shows what it will do and asks to confirm. Then it changes the language, sets the FP base and decodes every instruction again at the same address. Give the FP base when the old language resolved FP-relative operands with a fixed one, and answer "none" otherwise. Without a user interface the answers are script arguments: `ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`.
 
 The change cannot be undone, so work on a copy first. Symbols, comments, data, functions and their signatures, flow overrides and user references are kept. What changes:
 

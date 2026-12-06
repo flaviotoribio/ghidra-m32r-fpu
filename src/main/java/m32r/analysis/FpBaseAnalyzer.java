@@ -1,6 +1,5 @@
 package m32r.analysis;
 
-import java.math.BigInteger;
 
 import ghidra.app.services.AbstractAnalyzer;
 import ghidra.app.services.AnalysisPriority;
@@ -11,14 +10,13 @@ import ghidra.pcode.emu.PcodeThread;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSetView;
 import ghidra.program.model.lang.Register;
-import ghidra.program.model.lang.RegisterValue;
 import ghidra.program.model.listing.ContextChangeException;
 import ghidra.program.model.listing.Program;
-import ghidra.program.model.listing.ProgramContext;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.symbol.FlowType;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
+import m32r.program.FpBase;
 
 /**
  * Finds the data base address a program keeps in FP and tells the language about it, so that
@@ -42,8 +40,6 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 	private static final String BASE_OPTION_DESCRIPTION =
 		"The address FP holds, in hexadecimal. Leave empty to find it from the start-up code.";
 
-	private static final String BASE_FIELD = "fp_base";
-	private static final String VALID_FIELD = "fp_base_valid";
 	private static final String FP_REGISTER = "FP";
 
 	private static final long RESET_VECTOR = 0x0;
@@ -62,7 +58,7 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 	@Override
 	public boolean canAnalyze(Program program) {
 		return PROCESSOR_NAME.equals(program.getLanguage().getProcessor().toString()) &&
-			program.getRegister(BASE_FIELD) != null && program.getRegister(VALID_FIELD) != null;
+			FpBase.isSupported(program);
 	}
 
 	@Override
@@ -84,9 +80,7 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 			return false;
 		}
 		try {
-			setEverywhere(program, program.getRegister(BASE_FIELD), base);
-			setEverywhere(program, program.getRegister(VALID_FIELD), 1);
-			setEverywhere(program, program.getRegister(FP_REGISTER), base);
+			FpBase.setBeforeDisassembly(program, base);
 		}
 		catch (ContextChangeException alreadyDisassembled) {
 			log.appendMsg(NAME, "the FP base cannot be changed where instructions already exist");
@@ -135,14 +129,5 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 		Address address = program.getAddressFactory().getDefaultAddressSpace().getAddress(offset);
 		MemoryBlock block = program.getMemory().getBlock(address);
 		return block != null && !block.isInitialized();
-	}
-
-	private static void setEverywhere(Program program, Register register, long value)
-			throws ContextChangeException {
-		ProgramContext context = program.getProgramContext();
-		RegisterValue registerValue = new RegisterValue(register, BigInteger.valueOf(value));
-		for (MemoryBlock block : program.getMemory().getBlocks()) {
-			context.setRegisterValue(block.getStart(), block.getEnd(), registerValue);
-		}
 	}
 }

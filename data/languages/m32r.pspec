@@ -3,6 +3,9 @@
 <!-- Renesas M32R-FPU core without the peripherals of a specific microcomputer. -->
 <processor_spec>
 	<programcounter register="PC"/>
+	<properties>
+		<property key="resetContextOnUpgrade" value="true"/>
+	</properties>
 
 	<!-- Every context field has a value from the start, so that the assembler knows the whole
 	     context. The analyzers and the decoder change them where they apply. -->

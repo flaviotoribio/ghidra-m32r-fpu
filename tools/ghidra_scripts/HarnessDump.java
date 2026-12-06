@@ -9,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSet;
+import ghidra.program.model.listing.Bookmark;
 import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Function;
@@ -23,6 +25,7 @@ public class HarnessDump extends GhidraScript {
 
 	private static final String SKIP_DECOMPILER_ARGUMENT = "nodecomp";
 	private static final int DECOMPILE_TIMEOUT_SECONDS = 60;
+	private static final int ERROR_CONTEXT_BYTES = 4;
 
 	private File outputDirectory;
 	private Listing listing;
@@ -50,6 +53,7 @@ public class HarnessDump extends GhidraScript {
 
 		writeDisassembly();
 		writeFunctionList();
+		writeErrorBookmarks();
 		if (decompile) {
 			writeDecompiledFunctions();
 		}
@@ -100,6 +104,32 @@ public class HarnessDump extends GhidraScript {
 					function.getBody().getNumAddresses(), function.getName());
 			}
 		}
+	}
+
+	private void writeErrorBookmarks() throws IOException {
+		try (PrintWriter out = createOutputFile("errors.txt")) {
+			var bookmarks =
+				currentProgram.getBookmarkManager().getBookmarksIterator(BookmarkType.ERROR);
+			while (bookmarks.hasNext()) {
+				Bookmark bookmark = bookmarks.next();
+				out.printf("%s  %s  %s  %s%n", bookmark.getAddress(),
+					readBytesAsHex(bookmark.getAddress()), bookmark.getCategory(),
+					bookmark.getComment());
+			}
+		}
+	}
+
+	private String readBytesAsHex(Address address) {
+		StringBuilder hex = new StringBuilder();
+		for (int offset = 0; offset < ERROR_CONTEXT_BYTES; offset++) {
+			try {
+				hex.append(String.format("%02x", getByte(address.add(offset)) & 0xff));
+			}
+			catch (Exception unreadable) {
+				hex.append("??");
+			}
+		}
+		return hex.toString();
 	}
 
 	private void writeDecompiledFunctions() throws IOException {

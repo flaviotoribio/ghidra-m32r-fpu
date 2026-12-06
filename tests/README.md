@@ -43,4 +43,16 @@ override the Ghidra and JDK locations.
 | `funcs.txt` | entry address, body size, name of every function |
 | `disasm.txt` | address, bytes and text of every instruction |
 | `decomp.c` | decompiled C of every function, in address order |
+| `errors.txt` | address, bytes and message of every error bookmark (words that failed to decode) |
 | `ghidra.log` | the headless log |
+
+## Opcode survey
+
+```bash
+java tools/OpcodeSurvey.java local/harness/out/<set>/<profile>
+```
+
+Prints, from the results of a run: how often each instruction occurs per ROM, which instructions of
+the manual never occur, and the words that failed to decode with the accumulator or FPU instruction
+their bits would match. A failed word inside a pointer table is data that was reached as code, not a
+missing instruction.

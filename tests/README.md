@@ -1,0 +1,46 @@
+# Regression harness
+
+`tools/harness.sh` imports each ROM of the corpus into a throw-away Ghidra project with a chosen
+language, runs auto-analysis and dumps the result with `tools/ghidra_scripts/HarnessDump.java`.
+It uses its own Ghidra settings folder under `local/harness/`, so the user's Ghidra configuration,
+installed extensions and projects are never touched.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `local/corpus.tsv` | the ROMs: `name`, `fp` base, `mcu`, `path` (machine-specific, not committed; template `tests/corpus.example.tsv`) |
+| `tests/profiles.tsv` | which language and compiler spec a profile uses for a ROM, chosen by `fp` and `mcu` |
+| `local/profiles.tsv` | optional extra profiles for this machine, read before `tests/profiles.tsv` |
+| `local/harness/modules/<set>/` | the extension folders under test (a "module set") |
+| `local/harness/out/<set>/<profile>/<rom>/` | results |
+
+ROM images and everything derived from them stay under `local/` and are not committed.
+
+## Commands
+
+```bash
+# 1. make a module set from extension folders (copies them)
+tools/harness.sh snapshot candidate .
+
+# 2. analyze the whole corpus with a profile, or one ROM without decompiling
+tools/harness.sh run candidate v2
+tools/harness.sh run candidate v2 example-32176 nodecomp
+
+# 3. look at the numbers, compare two results
+tools/harness.sh summary candidate/v2
+tools/harness.sh diff reference/v2 candidate/v2
+```
+
+`JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME`
+override the Ghidra and JDK locations.
+
+## Result files per ROM
+
+| File | Contents |
+|---|---|
+| `summary.txt` | language, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
+| `funcs.txt` | entry address, body size, name of every function |
+| `disasm.txt` | address, bytes and text of every instruction |
+| `decomp.c` | decompiled C of every function, in address order |
+| `ghidra.log` | the headless log |

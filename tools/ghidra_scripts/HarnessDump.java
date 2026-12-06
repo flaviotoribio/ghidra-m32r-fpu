@@ -1,0 +1,178 @@
+// Dumps the analysis result of the current program for the regression harness.
+// Script arguments: <output directory> [nodecomp]
+//@category M32R
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+
+import ghidra.app.decompiler.DecompInterface;
+import ghidra.app.decompiler.DecompileResults;
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.AddressSet;
+import ghidra.program.model.listing.BookmarkType;
+import ghidra.program.model.listing.Data;
+import ghidra.program.model.listing.Function;
+import ghidra.program.model.listing.Instruction;
+import ghidra.program.model.listing.Listing;
+import ghidra.program.model.mem.MemoryAccessException;
+import ghidra.program.model.mem.MemoryBlock;
+import ghidra.util.exception.CancelledException;
+
+public class HarnessDump extends GhidraScript {
+
+	private static final String SKIP_DECOMPILER_ARGUMENT = "nodecomp";
+	private static final int DECOMPILE_TIMEOUT_SECONDS = 60;
+
+	private File outputDirectory;
+	private Listing listing;
+
+	private long functionCount;
+	private long instructionCount;
+	private long codeBytes;
+	private long orphanInstructionCount;
+	private long orphanCodeBytes;
+	private long decompileFailureCount;
+
+	@Override
+	public void run() throws Exception {
+		String[] arguments = getScriptArgs();
+		if (arguments.length < 1) {
+			throw new IllegalArgumentException(
+				"usage: HarnessDump.java <output directory> [" + SKIP_DECOMPILER_ARGUMENT + "]");
+		}
+		boolean decompile =
+			arguments.length < 2 || !arguments[1].equals(SKIP_DECOMPILER_ARGUMENT);
+
+		outputDirectory = new File(arguments[0]);
+		outputDirectory.mkdirs();
+		listing = currentProgram.getListing();
+
+		writeDisassembly();
+		writeFunctionList();
+		if (decompile) {
+			writeDecompiledFunctions();
+		}
+		writeSummary(decompile);
+	}
+
+	private PrintWriter createOutputFile(String name) throws IOException {
+		return new PrintWriter(new File(outputDirectory, name), StandardCharsets.UTF_8);
+	}
+
+	private void writeDisassembly() throws IOException {
+		try (PrintWriter out = createOutputFile("disasm.txt")) {
+			for (Instruction instruction : listing.getInstructions(true)) {
+				countInstruction(instruction);
+				out.printf("%s  %-8s  %s%n", instruction.getAddress(), toHex(instruction),
+					instruction);
+			}
+		}
+	}
+
+	private void countInstruction(Instruction instruction) {
+		instructionCount++;
+		codeBytes += instruction.getLength();
+		if (getFunctionContaining(instruction.getAddress()) == null) {
+			orphanInstructionCount++;
+			orphanCodeBytes += instruction.getLength();
+		}
+	}
+
+	private static String toHex(Instruction instruction) throws IOException {
+		try {
+			StringBuilder hex = new StringBuilder();
+			for (byte value : instruction.getBytes()) {
+				hex.append(String.format("%02x", value & 0xff));
+			}
+			return hex.toString();
+		}
+		catch (MemoryAccessException e) {
+			throw new IOException(e);
+		}
+	}
+
+	private void writeFunctionList() throws IOException {
+		try (PrintWriter out = createOutputFile("funcs.txt")) {
+			for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
+				functionCount++;
+				out.printf("%s  %6d  %s%n", function.getEntryPoint(),
+					function.getBody().getNumAddresses(), function.getName());
+			}
+		}
+	}
+
+	private void writeDecompiledFunctions() throws IOException {
+		DecompInterface decompiler = new DecompInterface();
+		decompiler.openProgram(currentProgram);
+		try (PrintWriter out = createOutputFile("decomp.c")) {
+			for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
+				if (monitor.isCancelled()) {
+					break;
+				}
+				out.printf("// ==== %s @ %s%n", function.getName(), function.getEntryPoint());
+				writeDecompiledFunction(decompiler, function, out);
+			}
+		}
+		finally {
+			decompiler.dispose();
+		}
+	}
+
+	private void writeDecompiledFunction(DecompInterface decompiler, Function function,
+			PrintWriter out) {
+		DecompileResults results =
+			decompiler.decompileFunction(function, DECOMPILE_TIMEOUT_SECONDS, monitor);
+		if (results.decompileCompleted() && results.getDecompiledFunction() != null) {
+			out.print(results.getDecompiledFunction().getC());
+			return;
+		}
+		decompileFailureCount++;
+		out.printf("// DECOMPILE FAILED: %s%n", results.getErrorMessage());
+	}
+
+	private void writeSummary(boolean decompiled) throws IOException, CancelledException {
+		try (PrintWriter out = createOutputFile("summary.txt")) {
+			writeSummaryLine(out, "language", currentProgram.getLanguageID());
+			writeSummaryLine(out, "compiler",
+				currentProgram.getCompilerSpec().getCompilerSpecID());
+			writeSummaryLine(out, "functions", functionCount);
+			writeSummaryLine(out, "instructions", instructionCount);
+			writeSummaryLine(out, "code_bytes", codeBytes);
+			writeSummaryLine(out, "orphan_instructions", orphanInstructionCount);
+			writeSummaryLine(out, "orphan_code_bytes", orphanCodeBytes);
+			writeSummaryLine(out, "defined_data", countDefinedData());
+			writeSummaryLine(out, "undefined_bytes", countUndefinedBytes());
+			writeSummaryLine(out, "error_bookmarks",
+				currentProgram.getBookmarkManager().getBookmarkCount(BookmarkType.ERROR));
+			writeSummaryLine(out, "reference_targets",
+				currentProgram.getReferenceManager().getReferenceDestinationCount());
+			writeSummaryLine(out, "decompile_failures",
+				decompiled ? decompileFailureCount : "skipped");
+		}
+	}
+
+	private static void writeSummaryLine(PrintWriter out, String key, Object value) {
+		out.printf("%-19s %s%n", key, value);
+	}
+
+	private long countDefinedData() {
+		long count = 0;
+		for (Data ignored : listing.getDefinedData(true)) {
+			count++;
+		}
+		return count;
+	}
+
+	private long countUndefinedBytes() throws CancelledException {
+		long count = 0;
+		for (MemoryBlock block : currentProgram.getMemory().getBlocks()) {
+			if (!block.isInitialized()) {
+				continue;
+			}
+			AddressSet blockRange = new AddressSet(block.getStart(), block.getEnd());
+			count += listing.getUndefinedRanges(blockRange, true, monitor).getNumAddresses();
+		}
+		return count;
+	}
+}

@@ -59,6 +59,7 @@ public class HarnessDump extends GhidraScript {
 
 		writeDisassembly();
 		writeFunctionList();
+		writePointerList();
 		writeErrorBookmarks();
 		if (decompile) {
 			writeDecompiledFunctions();
@@ -97,6 +98,16 @@ public class HarnessDump extends GhidraScript {
 				functionCount++;
 				out.printf("%s  %6d  %s%n", function.getEntryPoint(),
 					function.getBody().getNumAddresses(), function.getName());
+			}
+		}
+	}
+
+	private void writePointerList() throws IOException {
+		try (PrintWriter out = createOutputFile("pointers.txt")) {
+			for (Data data : listing.getDefinedData(true)) {
+				if (data.isPointer()) {
+					out.printf("%s  %s%n", data.getAddress(), data.getValue());
+				}
 			}
 		}
 	}

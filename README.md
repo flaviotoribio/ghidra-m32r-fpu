@@ -58,6 +58,9 @@ Where a microcomputer uses the language of another, the registers and interrupt 
 | M32R FP Base | Runs the start-up code from the reset vector in the emulator, up to the first call made after FP (R13) was loaded with an address in RAM, and takes that as the data base of the program. FP-relative operands are then shown and resolved as absolute addresses, and the decompiler knows the value of FP. The option "Base address" sets the base by hand. Runs before anything is disassembled. |
 | M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`. Needs one of the per-MCU languages. |
 | M32R Peripheral Registers | Defines the special function registers the language names as byte, word and double word data. |
+| M32R Branch Veneers | Creates the uncalled entries of tables of branches to functions. A word is taken as a veneer only if it is a 32-bit `BRA` to the start of a known function and stands next to another veneer or 32-bit `BRA`. Runs late, when the functions are known. |
+| M32R Literal Pools | Removes a function that analysis made out of constants placed after a function, floating-point values for instance, that happen to decode as instructions. It is recognised by its use: nothing calls or jumps to it, and the function before it reads memory at its first address. Functions with a name given by the user or an import are never removed. |
+| M32R Function Alignment | Sets a warning bookmark on every function that starts at a half-word address. Compilers align functions to a word, so such a start is most often one instruction off. Nothing is changed. |
 
 ## What is modelled
 

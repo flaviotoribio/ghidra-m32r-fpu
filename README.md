@@ -6,6 +6,16 @@ Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 3
 
 Ghidra 12.2 or later. It is developed and tested on 12.2; older versions have not been tried.
 
+## Install
+
+1. Download the archive of the latest release that matches your Ghidra version (`ghidra_<Ghidra version>_PUBLIC_m32r-v2-<version>.zip`). Do not unpack it.
+2. In the Ghidra project window choose File → Install Extensions, press the green plus and select the archive.
+3. Restart Ghidra.
+
+If there is no archive for your Ghidra version, take the closest one; Ghidra then reports an extension version mismatch and offers "Install Anyway". To replace an installed version, remove it in the same dialog, restart Ghidra and install the new archive.
+
+Without the dialog: unpack the archive into the `Extensions` folder of the Ghidra user settings folder, so that it holds `m32r-v2/extension.properties`.
+
 ## Languages
 
 | ID | Contents |
@@ -97,7 +107,10 @@ Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `d
 ```bash
 ./build.sh            # compile the SLEIGH source; any warning fails the build
 ./build.sh install    # also copy the module into the Ghidra user extensions folder
+./build.sh package    # also write the extension archive to dist/
 ```
+
+Versions and the release steps: [docs/releasing.md](docs/releasing.md).
 
 ## FP-relative operands
 

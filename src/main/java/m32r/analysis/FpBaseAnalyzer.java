@@ -14,6 +14,7 @@ import ghidra.program.model.listing.ContextChangeException;
 import ghidra.program.model.listing.Program;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.symbol.FlowType;
+import ghidra.util.Msg;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
 import m32r.program.FpBase;
@@ -86,7 +87,8 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 			log.appendMsg(NAME, "the FP base cannot be changed where instructions already exist");
 			return false;
 		}
-		log.appendMsg(NAME, String.format("FP base 0x%08X", base));
+		// Not a problem, so it goes to the application log and not to the analysis summary dialog.
+		Msg.info(this, String.format("%s: FP base 0x%08X in %s", NAME, base, program.getName()));
 		return true;
 	}
 

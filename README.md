@@ -110,6 +110,38 @@ The base is part of how an instruction is decoded, so it has to be known before 
 disassembled. To set it in a program that auto-analysis will not run on, use
 `tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
 
+## Moving a program from another M32R language
+
+A program disassembled with another M32R language can be moved to one of these without losing its
+annotations.
+
+1. Ghidra needs a translator between the two languages, because the old one has no context
+   register. Put a file like this, with the ID and version of the old language, in the
+   `data/languages` folder of any installed module and restart Ghidra:
+
+   ```xml
+   <language_translation>
+       <from_language version="1">OLD:LANGUAGE:ID</from_language>
+       <to_language version="1">m32r:BE:32:v2-32192</to_language>
+       <clear_all_context/>
+       <map_compiler_spec from="OLD_COMPILER_ID" to="mitsu"/>
+   </language_translation>
+   ```
+
+2. Open the program with exclusive access and run
+   `tools/ghidra_scripts/ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`.
+   It changes the language, sets the FP base and disassembles every instruction again at the same
+   address. Give the FP base when the old language resolved FP-relative operands with a fixed one.
+
+The change cannot be undone, so work on a copy first. Symbols, comments, data, functions and their
+signatures, flow overrides and user references are kept. What changes:
+
+- the registers and vectors named by the new language are added as labels, as secondary ones
+  where the program already has a label;
+- operands that are now addresses get their default references;
+- a call to a function marked as not returning gets the flow override Ghidra gives such calls
+  when it disassembles them.
+
 ## Assembler
 
 Ghidra generates its assembler ("Patch Instruction") from the language, and every instruction

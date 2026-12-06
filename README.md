@@ -2,6 +2,10 @@
 
 Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 32185 / 32186, 32192 / 32195 / 32196).
 
+## Requirements
+
+Ghidra 12.2 or later. It is developed and tested on 12.2; older versions have not been tried.
+
 ## Languages
 
 | ID | Contents |
@@ -149,3 +153,7 @@ java tools/GenPspec.java <path to>/sfr32192_pragma.h data/languages/m32192.pspec
 | 32192 (and 32185 / 32186 / 32195 / 32196) | REJ05B0692, `sfr32192_pragma.h` |
 
 Where the header names a location twice, as a wide register and as its halves, the wide one is the data item and the others are labels on or inside it; the description is that of the first name at each address. The headers themselves are not part of this repository.
+
+## License
+
+Apache License 2.0, the license of Ghidra itself: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The register names and descriptions in the per-microcomputer processor specs come from material published by Renesas, as the notice says.

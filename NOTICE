@@ -1,0 +1,19 @@
+m32r-v2: a Ghidra processor module for the Renesas M32R-FPU
+Copyright 2026 Flavio Toribio
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The instruction set was implemented from the M32R-FPU Software Manual
+(REJ09B0112) published by Renesas.
+
+The names, addresses and descriptions of the special function registers and
+interrupt sources in data/languages/m32176.pspec and data/languages/m32192.pspec
+come from the SFR definition files and hardware manuals Renesas publishes for
+the 32176 and the 32186 / 32192 / 32196 groups, which are
+Copyright (c) Renesas Technology Corporation.
+
+Renesas and M32R are trademarks of Renesas Electronics Corporation. This
+project is not affiliated with or endorsed by Renesas.
+
+Ghidra is developed by the National Security Agency and licensed under the
+Apache License, Version 2.0.

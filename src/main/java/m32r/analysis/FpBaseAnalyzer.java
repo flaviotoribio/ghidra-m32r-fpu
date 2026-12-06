@@ -1,23 +1,20 @@
 package m32r.analysis;
 
+import java.util.OptionalLong;
 
 import ghidra.app.services.AbstractAnalyzer;
 import ghidra.app.services.AnalysisPriority;
 import ghidra.app.services.AnalyzerType;
 import ghidra.app.util.importer.MessageLog;
 import ghidra.framework.options.Options;
-import ghidra.pcode.emu.PcodeThread;
-import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSetView;
-import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.ContextChangeException;
 import ghidra.program.model.listing.Program;
-import ghidra.program.model.mem.MemoryBlock;
-import ghidra.program.model.symbol.FlowType;
 import ghidra.util.Msg;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
 import m32r.program.FpBase;
+import m32r.program.ModuleLanguage;
 
 /**
  * Finds the data base address a program keeps in FP and tells the language about it, so that
@@ -35,17 +32,14 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 	private static final String DESCRIPTION =
 		"Finds the data base address the start-up code loads into FP and shows FP-relative " +
 			"operands as absolute addresses.";
-	private static final String PROCESSOR_NAME = "m32r";
 
 	private static final String BASE_OPTION = "Base address";
 	private static final String BASE_OPTION_DESCRIPTION =
 		"The address FP holds, in hexadecimal. Leave empty to find it from the start-up code.";
 
-	private static final String FP_REGISTER = "FP";
-
-	private static final long RESET_VECTOR = 0x0;
-	private static final int MAXIMUM_STEPS = 5000;
 	private static final int HEXADECIMAL = 16;
+	private static final String HEXADECIMAL_PREFIX = "0x";
+	private static final String CHANGE_SCRIPT = "SetFpBase";
 
 	private String baseOption = "";
 
@@ -58,8 +52,7 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 
 	@Override
 	public boolean canAnalyze(Program program) {
-		return PROCESSOR_NAME.equals(program.getLanguage().getProcessor().toString()) &&
-			FpBase.isSupported(program);
+		return ModuleLanguage.isUsedBy(program) && FpBase.isSupported(program);
 	}
 
 	@Override
@@ -75,9 +68,25 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 	@Override
 	public boolean added(Program program, AddressSetView set, TaskMonitor monitor, MessageLog log)
 			throws CancelledException {
-		Long base = baseOption.isBlank() ? findBaseInStartupCode(program, monitor)
-				: Long.valueOf(Long.parseLong(baseOption.trim(), HEXADECIMAL));
-		if (base == null) {
+		Long base;
+		try {
+			base = baseOption.isBlank() ? FpBaseFinder.find(program, program.getLanguage(), monitor) : parseBaseOption();
+		}
+		catch (NumberFormatException notHexadecimal) {
+			log.appendMsg(NAME, "the base address option is not a hexadecimal number: " + baseOption);
+			return false;
+		}
+		OptionalLong current = FpBase.get(program);
+		if (base == null || (current.isPresent() && current.getAsLong() == base)) {
+			return false;
+		}
+		if (FpBase.hasInstructions(program)) {
+			// A base the program already has was chosen by its user; only report what they can act on.
+			if (current.isEmpty() || !baseOption.isBlank()) {
+				log.appendMsg(NAME, String.format(
+					"the program already has instructions; set FP base 0x%08X with the %s script",
+					base, CHANGE_SCRIPT));
+			}
 			return false;
 		}
 		try {
@@ -92,44 +101,11 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 		return true;
 	}
 
-	/** Returns the value FP has at the first call of the start-up code, or null if it is no data address. */
-	private static Long findBaseInStartupCode(Program program, TaskMonitor monitor)
-			throws CancelledException {
-		Address resetVector =
-			program.getAddressFactory().getDefaultAddressSpace().getAddress(RESET_VECTOR);
-		if (!program.getMemory().contains(resetVector)) {
-			return null;
+	private Long parseBaseOption() {
+		String digits = baseOption.trim();
+		if (digits.regionMatches(true, 0, HEXADECIMAL_PREFIX, 0, HEXADECIMAL_PREFIX.length())) {
+			digits = digits.substring(HEXADECIMAL_PREFIX.length());
 		}
-		ProgramImageEmulator emulator = new ProgramImageEmulator(program);
-		Register fp = program.getRegister(FP_REGISTER);
-		try {
-			PcodeThread<byte[]> thread = emulator.startThread(resetVector);
-			for (int step = 0; step < MAXIMUM_STEPS; step++) {
-				monitor.checkCancelled();
-				FlowType flow = emulator.flowAt(thread.getCounter());
-				long base = emulator.readRegister(thread, fp);
-				if (flow == null || flow.isTerminal()) {
-					return null;
-				}
-				if (flow.isCall()) {
-					return isDataAddress(program, base) ? Long.valueOf(base) : null;
-				}
-				thread.stepInstruction();
-			}
-		}
-		catch (RuntimeException emulationFailed) {
-			// No base found; operands stay register-relative.
-		}
-		return null;
-	}
-
-	/** A base makes sense only where the program has memory that is not its own image. */
-	private static boolean isDataAddress(Program program, long offset) {
-		if (offset == 0) {
-			return false;
-		}
-		Address address = program.getAddressFactory().getDefaultAddressSpace().getAddress(offset);
-		MemoryBlock block = program.getMemory().getBlock(address);
-		return block != null && !block.isInitialized();
+		return Long.parseUnsignedLong(digits, HEXADECIMAL);
 	}
 }

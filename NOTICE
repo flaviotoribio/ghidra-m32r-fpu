@@ -1,4 +1,4 @@
-m32r-v2: a Ghidra processor module for the Renesas M32R-FPU
+m32r-fpu: a Ghidra processor module for the Renesas M32R-FPU
 Copyright 2026 Flavio Toribio
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).

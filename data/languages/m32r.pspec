@@ -5,6 +5,7 @@
 	<programcounter register="PC"/>
 	<properties>
 		<property key="resetContextOnUpgrade" value="true"/>
+		<property key="m32rModuleLanguage" value="true"/>
 	</properties>
 
 	<!-- Every context field has a value from the start, so that the assembler knows the whole

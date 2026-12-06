@@ -3,12 +3,16 @@ package m32r.program;
 import java.math.BigInteger;
 import java.util.OptionalLong;
 
+import ghidra.program.model.address.AddressRange;
+import ghidra.program.model.address.AddressSet;
 import ghidra.program.model.lang.Register;
 import ghidra.program.model.lang.RegisterValue;
 import ghidra.program.model.listing.ContextChangeException;
+import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Program;
 import ghidra.program.model.listing.ProgramContext;
 import ghidra.program.model.mem.MemoryBlock;
+import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
 
 /**
@@ -57,10 +61,10 @@ public final class FpBase {
 	 */
 	public static void setBeforeDisassembly(Program program, long base)
 			throws ContextChangeException {
-		setDefault(program, base);
 		setEverywhere(program, program.getRegister(BASE_FIELD), base);
 		setEverywhere(program, program.getRegister(VALID_FIELD), 1);
 		setEverywhere(program, program.getRegister(FP_REGISTER), base);
+		setDefault(program, base);
 	}
 
 	/**
@@ -71,12 +75,20 @@ public final class FpBase {
 		setDefault(program, base);
 		setEverywhere(program, program.getRegister(FP_REGISTER), base);
 		decodeInstructionsAgain(program, monitor);
+		storeWhereNoInstructionIs(program, base, monitor);
+	}
+
+	/** True if the program has at least one instruction. */
+	public static boolean hasInstructions(Program program) {
+		return program.getListing().getNumInstructions() > 0;
 	}
 
 	/**
 	 * The default is what instructions are decoded with wherever the program stores no context.
 	 * The context stored with existing instructions cannot be changed, but decoding them again
-	 * discards it (the language asks for that with its resetContextOnUpgrade property).
+	 * discards it (the language asks for that with its resetContextOnUpgrade property). The
+	 * default lasts only while the program is open, which is why the base is also stored
+	 * wherever no instruction is.
 	 */
 	private static void setDefault(Program program, long base) {
 		ProgramContext context = program.getProgramContext();
@@ -90,6 +102,26 @@ public final class FpBase {
 			throws Exception {
 		program.setLanguage(program.getLanguage(), program.getCompilerSpec().getCompilerSpecID(),
 			true, monitor);
+	}
+
+	/** Makes instructions that are created later, in any session, decode with the base. */
+	private static void storeWhereNoInstructionIs(Program program, long base, TaskMonitor monitor)
+			throws ContextChangeException, CancelledException {
+		AddressSet withoutInstructions = new AddressSet(program.getMemory());
+		for (Instruction instruction : program.getListing().getInstructions(true)) {
+			monitor.checkCancelled();
+			withoutInstructions.delete(instruction.getMinAddress(), instruction.getMaxAddress());
+		}
+		ProgramContext context = program.getProgramContext();
+		RegisterValue baseValue =
+			new RegisterValue(program.getRegister(BASE_FIELD), BigInteger.valueOf(base));
+		RegisterValue validValue =
+			new RegisterValue(program.getRegister(VALID_FIELD), BigInteger.ONE);
+		for (AddressRange range : withoutInstructions) {
+			monitor.checkCancelled();
+			context.setRegisterValue(range.getMinAddress(), range.getMaxAddress(), baseValue);
+			context.setRegisterValue(range.getMinAddress(), range.getMaxAddress(), validValue);
+		}
 	}
 
 	private static void setEverywhere(Program program, Register register, long value)

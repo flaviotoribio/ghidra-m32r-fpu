@@ -7,6 +7,7 @@ import ghidra.pcode.emu.PcodeThread;
 import ghidra.pcode.exec.PcodeExecutorStatePiece.Reason;
 import ghidra.pcode.utils.Utils;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.lang.Language;
 import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Program;
 import ghidra.program.model.mem.MemoryAccessException;
@@ -22,12 +23,23 @@ class ProgramImageEmulator {
 	private static final long SCRATCH_STACK_TOP = 0x7FFF0000L;
 
 	private final Program program;
+	private final Language language;
 	private final PcodeEmulator emulator;
 	private final PseudoDisassembler disassembler;
 
 	ProgramImageEmulator(Program program) {
+		this(program, program.getLanguage());
+	}
+
+	/**
+	 * Runs the image of a program with another language of the same processor than the one the
+	 * program has. Only where an instruction goes ({@link #flowAt}) is still taken from the
+	 * language of the program.
+	 */
+	ProgramImageEmulator(Program program, Language language) {
 		this.program = program;
-		this.emulator = new PcodeEmulator(program.getLanguage());
+		this.language = language;
+		this.emulator = new PcodeEmulator(language);
 		this.disassembler = new PseudoDisassembler(program);
 		loadProgramMemory();
 	}
@@ -50,12 +62,12 @@ class ProgramImageEmulator {
 	/** A thread about to run at the given address, with cleared registers and a scratch stack. */
 	PcodeThread<byte[]> startThread(Address start) {
 		PcodeThread<byte[]> thread = emulator.newThread();
-		for (Register register : program.getLanguage().getRegisters()) {
+		for (Register register : language.getRegisters()) {
 			if (register.isBaseRegister() && !register.isProcessorContext()) {
 				thread.getState().setVar(register, new byte[register.getNumBytes()]);
 			}
 		}
-		writeRegister(thread, program.getCompilerSpec().getStackPointer(), SCRATCH_STACK_TOP);
+		writeRegister(thread, language.getDefaultCompilerSpec().getStackPointer(), SCRATCH_STACK_TOP);
 		thread.overrideCounter(start);
 		thread.overrideContextWithDefault();
 		return thread;
@@ -71,7 +83,7 @@ class ProgramImageEmulator {
 
 	long readRegister(PcodeThread<byte[]> thread, Register register) {
 		byte[] bytes = thread.getState().getVar(register, Reason.INSPECT);
-		return Utils.bytesToLong(bytes, bytes.length, program.getLanguage().isBigEndian());
+		return Utils.bytesToLong(bytes, bytes.length, language.isBigEndian());
 	}
 
 	/** The flow of the instruction at an address, or null if there is none. */
@@ -86,6 +98,6 @@ class ProgramImageEmulator {
 	}
 
 	private byte[] toBytes(long value, int size) {
-		return Utils.longToBytes(value, size, program.getLanguage().isBigEndian());
+		return Utils.longToBytes(value, size, language.isBigEndian());
 	}
 }

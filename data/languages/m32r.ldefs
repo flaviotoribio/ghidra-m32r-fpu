@@ -4,12 +4,12 @@
 	<language processor="m32r"
 	          endian="big"
 	          size="32"
-	          variant="v2"
+	          variant="fpu"
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32r.pspec"
 	          manualindexfile="../manuals/m32r.idx"
-	          id="m32r:BE:32:v2">
+	          id="m32r:BE:32:fpu">
 		<description>Renesas M32R-FPU</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
 		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>
@@ -18,12 +18,12 @@
 	<language processor="m32r"
 	          endian="big"
 	          size="32"
-	          variant="v2-32176"
+	          variant="fpu-32176"
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32176.pspec"
 	          manualindexfile="../manuals/m32r.idx"
-	          id="m32r:BE:32:v2-32176">
+	          id="m32r:BE:32:fpu-32176">
 		<description>Renesas M32R-FPU, 32176 group</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
 		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>
@@ -32,12 +32,12 @@
 	<language processor="m32r"
 	          endian="big"
 	          size="32"
-	          variant="v2-32192"
+	          variant="fpu-32192"
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32192.pspec"
 	          manualindexfile="../manuals/m32r.idx"
-	          id="m32r:BE:32:v2-32192">
+	          id="m32r:BE:32:fpu-32192">
 		<description>Renesas M32R-FPU, 32192 (also 32185 / 32186 / 32195 / 32196)</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
 		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>

@@ -10,6 +10,7 @@ import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Program;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
+import m32r.program.ModuleLanguage;
 
 /**
  * Marks functions that do not start at a word boundary.
@@ -22,7 +23,6 @@ public final class FunctionAlignmentAnalyzer extends AbstractAnalyzer {
 	private static final String NAME = "M32R Function Alignment";
 	private static final String DESCRIPTION =
 		"Sets a warning bookmark on every function that starts at a half-word address.";
-	private static final String PROCESSOR_NAME = "m32r";
 
 	private static final String BOOKMARK_CATEGORY = "Function Alignment";
 	private static final String BOOKMARK_COMMENT = "Function starts at a half-word address";
@@ -37,7 +37,7 @@ public final class FunctionAlignmentAnalyzer extends AbstractAnalyzer {
 
 	@Override
 	public boolean canAnalyze(Program program) {
-		return PROCESSOR_NAME.equals(program.getLanguage().getProcessor().toString());
+		return ModuleLanguage.isUsedBy(program);
 	}
 
 	@Override

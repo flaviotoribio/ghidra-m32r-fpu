@@ -21,27 +21,27 @@ ROM images and everything derived from them stay under `local/` and are not comm
 tools/harness.sh snapshot candidate .
 
 # 2. analyze the whole corpus with a profile, or one ROM without decompiling
-tools/harness.sh run candidate v2
-tools/harness.sh run candidate v2 example-32176 nodecomp
+tools/harness.sh run candidate fpu
+tools/harness.sh run candidate fpu example-32176 nodecomp
 
 # 3. look at the numbers, compare two results
-tools/harness.sh summary candidate/v2
-tools/harness.sh diff reference/v2 candidate/v2
+tools/harness.sh summary candidate/fpu
+tools/harness.sh diff reference/fpu candidate/fpu
 
 # 4. decode the exact instructions of a reference result with another module, then compare
 #    them one by one
-tools/harness.sh replay reference/v2 candidate v2
-java tools/PcodeDiff.java local/harness/out/reference/v2 local/harness/out/candidate/v2
+tools/harness.sh replay reference/fpu candidate fpu
+java tools/PcodeDiff.java local/harness/out/reference/fpu local/harness/out/candidate/fpu
 ```
 
 ```bash
 # 5. run the emulator tests of tests/instructions.tsv
-tools/harness.sh test candidate v2
+tools/harness.sh test candidate fpu
 ```
 
 ```bash
 # 6. analyze the corpus, then assemble the text of its instructions and compare the bytes
-tools/harness.sh assemble candidate v2
+tools/harness.sh assemble candidate fpu
 ```
 
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME` override the Ghidra and JDK locations.

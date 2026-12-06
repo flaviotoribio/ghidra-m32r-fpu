@@ -49,6 +49,8 @@ mvfc_cbr	1091	C=1 R0=55	R0=1
 mvtc_cbr_is_ignored	11A0	R0=0 C=1	C=1
 mvtc_mvfc_bpc	16A0 1196	R0=12345678	BPC=12345678 R1=12345678
 trap_saves_state	10F2	PSW=C0 C=1	BPC=1004 PSW=C180 C=0 PC=48
+trap_in_second_half_saves_unaligned_address	7000 10F2	PSW=C0 C=1	BPC=1006 PSW=C180 C=0 PC=48
+mvfc_cbr_reads_condition_bit	1091	R0=FFFFFFFF C=1	R0=1
 rte_restores_state	10D6	PSW=C100 BPC=2002 C=0	PSW=C1C0 C=1 PC=2000
 
 # --- multiply, divide, shift

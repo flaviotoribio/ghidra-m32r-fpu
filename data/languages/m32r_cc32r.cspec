@@ -25,8 +25,15 @@
 		</size_alignment_map>
 	</data_organization>
 
+	<!-- The control registers are global so that the decompiler keeps the writes to them:
+	     interrupts enabled or disabled, the stack pointers and the saved program counter. -->
 	<global>
 		<range space="mem"/>
+		<register name="PSW"/>
+		<register name="SPI"/>
+		<register name="SPU"/>
+		<register name="BPC"/>
+		<register name="FPSR"/>
 	</global>
 
 	<stackpointer register="SP" space="mem" growth="negative"/>

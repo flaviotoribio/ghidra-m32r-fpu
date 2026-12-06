@@ -689,10 +689,10 @@ with Instruction : {
 }
 
 # TRAP       0001 0000 1111 imm4
-:"TRAP" "#"imm4 is opcode8=0x10 & op2=0xF & imm4 & TrapVector & ReturnAddress {
+:"TRAP" "#"imm4 is opcode8=0x10 & op2=0xF & imm4 & TrapVector & TrapReturnAddress {
 	local savedModes:4 = (PSW & ($(PSW_SM) | $(PSW_IE))) << 8;
 	local savedCondition:4 = zext(C) << 8;
-	BPC = ReturnAddress;
+	BPC = TrapReturnAddress;
 	PSW = (PSW & $(PSW_SM)) | savedModes | savedCondition;
 	C = 0;
 	call TrapVector;

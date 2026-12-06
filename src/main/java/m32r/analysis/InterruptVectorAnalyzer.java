@@ -13,6 +13,8 @@ import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSetView;
 import ghidra.program.model.data.DataUtilities;
 import ghidra.program.model.data.DataUtilities.ClearDataMode;
+import ghidra.program.model.data.DWordDataType;
+import ghidra.program.model.data.DataType;
 import ghidra.program.model.data.PointerDataType;
 import ghidra.program.model.lang.Language;
 import ghidra.program.model.listing.Program;
@@ -89,6 +91,7 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 			}
 		}
 		if (handlerByEntry.isEmpty()) {
+			typeRemainingEntries(program, tableStart, tableEnd, monitor);
 			log.appendMsg(NAME, "the external interrupt handler leads to no interrupt handler");
 			return false;
 		}
@@ -102,7 +105,23 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 			createHandler(program, handler, name, monitor);
 			createPointerChain(program, entry, handler);
 		}
+		typeRemainingEntries(program, tableStart, tableEnd, monitor);
 		return true;
+	}
+
+	/**
+	 * An entry no handler was found through is still data. Left untyped it would be
+	 * disassembled, because it has a label. It is not typed as a pointer: a pointer makes a
+	 * reference, and Ghidra disassembles what a reference from a vector table leads to.
+	 */
+	private static void typeRemainingEntries(Program program, Address tableStart,
+			Address tableEnd, TaskMonitor monitor) throws CancelledException {
+		for (Address entry = tableStart; entry.compareTo(tableEnd) < 0; entry = entry.add(ENTRY_SIZE)) {
+			monitor.checkCancelled();
+			if (program.getListing().getDefinedDataAt(entry) == null) {
+				createData(program, entry, DWordDataType.dataType);
+			}
+		}
 	}
 
 	private static Address addressProperty(Program program, String key) {
@@ -181,8 +200,12 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 	}
 
 	private static void createPointer(Program program, Address slot) {
+		createData(program, slot, PointerDataType.dataType);
+	}
+
+	private static void createData(Program program, Address slot, DataType type) {
 		try {
-			DataUtilities.createData(program, slot, PointerDataType.dataType, ENTRY_SIZE,
+			DataUtilities.createData(program, slot, type, ENTRY_SIZE,
 				ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA);
 		}
 		catch (CodeUnitInsertionException occupied) {

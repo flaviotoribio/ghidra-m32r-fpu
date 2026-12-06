@@ -1,11 +1,11 @@
 <patternconstraints>
-  <language id="m32r:BE:32:v2">
+  <language id="m32r:BE:32:fpu">
     <patternfile>m32r_patterns.xml</patternfile>
   </language>
-  <language id="m32r:BE:32:v2-32176">
+  <language id="m32r:BE:32:fpu-32176">
     <patternfile>m32r_patterns.xml</patternfile>
   </language>
-  <language id="m32r:BE:32:v2-32192">
+  <language id="m32r:BE:32:fpu-32192">
     <patternfile>m32r_patterns.xml</patternfile>
   </language>
 </patternconstraints>

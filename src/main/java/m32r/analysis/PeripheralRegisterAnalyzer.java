@@ -19,6 +19,7 @@ import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.util.CodeUnitInsertionException;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
+import m32r.program.ModuleLanguage;
 
 /**
  * Defines the special function registers of the language as data of their size.
@@ -32,7 +33,6 @@ public final class PeripheralRegisterAnalyzer extends AbstractAnalyzer {
 	private static final String DESCRIPTION =
 		"Defines the special function registers named by the language as byte, word and " +
 			"double word data.";
-	private static final String PROCESSOR_NAME = "m32r";
 
 	private static final Map<Integer, DataType> DATA_TYPE_BY_SIZE =
 		Map.of(1, ByteDataType.dataType, 2, WordDataType.dataType, 4, DWordDataType.dataType);
@@ -46,7 +46,7 @@ public final class PeripheralRegisterAnalyzer extends AbstractAnalyzer {
 
 	@Override
 	public boolean canAnalyze(Program program) {
-		return PROCESSOR_NAME.equals(program.getLanguage().getProcessor().toString());
+		return ModuleLanguage.isUsedBy(program);
 	}
 
 	@Override

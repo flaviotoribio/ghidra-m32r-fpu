@@ -8,7 +8,7 @@ readonly REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 readonly LANGUAGES_DIR="$REPO_DIR/data/languages"
 readonly JAVA_SOURCES_DIR="$REPO_DIR/src/main/java"
 readonly CLASSES_DIR="$REPO_DIR/build/classes"
-readonly MODULE_NAME="m32r-v2"
+readonly MODULE_NAME="m32r-fpu"
 readonly JAR_FILE="$REPO_DIR/lib/$MODULE_NAME.jar"
 readonly DIST_DIR="$REPO_DIR/dist"
 readonly PROPERTIES_FILE="$REPO_DIR/extension.properties"
@@ -60,10 +60,11 @@ module_version() {
 }
 
 # Ghidra compares "version" with its own version when it installs an extension, so the copy
-# carries the version of the Ghidra it was built with. The description shows the module version,
-# which Ghidra does not read.
+# carries the version of the Ghidra it was built with, and the date of the build. The description
+# shows the module version, which Ghidra does not read.
 write_stamped_properties() { # <file>
 	sed -e "s/^version=.*/version=$(ghidra_version)/" \
+		-e "s|^createdOn=.*|createdOn=$(date +%m/%d/%Y)|" \
 		-e "/^description=/s/\$/. Version $(module_version)./" "$PROPERTIES_FILE" >"$1"
 }
 

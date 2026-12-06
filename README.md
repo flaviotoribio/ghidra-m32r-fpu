@@ -1,4 +1,4 @@
-# m32r-v2
+# m32r-fpu
 
 Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 32185 / 32186, 32192 / 32195 / 32196).
 
@@ -8,21 +8,21 @@ Ghidra 12.2 or later. It is developed and tested on 12.2; older versions have no
 
 ## Install
 
-1. Download the archive of the latest release that matches your Ghidra version (`ghidra_<Ghidra version>_PUBLIC_m32r-v2-<version>.zip`). Do not unpack it.
+1. Download the archive of the latest release that matches your Ghidra version (`ghidra_<Ghidra version>_PUBLIC_m32r-fpu-<version>.zip`). Do not unpack it.
 2. In the Ghidra project window choose File → Install Extensions, press the green plus and select the archive.
 3. Restart Ghidra.
 
 If there is no archive for your Ghidra version, take the closest one; Ghidra then reports an extension version mismatch and offers "Install Anyway". To replace an installed version, remove it in the same dialog, restart Ghidra and install the new archive.
 
-Without the dialog: unpack the archive into the `Extensions` folder of the Ghidra user settings folder, so that it holds `m32r-v2/extension.properties`.
+Without the dialog: unpack the archive into the `Extensions` folder of the Ghidra user settings folder, so that it holds `m32r-fpu/extension.properties`.
 
 ## Languages
 
 | ID | Contents |
 |---|---|
-| `m32r:BE:32:v2` | the core: every instruction of the M32R-FPU Software Manual and the EIT vector entries, no peripherals |
-| `m32r:BE:32:v2-32176` | the core + memory map, interrupt sources and special function registers of the 32176 group |
-| `m32r:BE:32:v2-32192` | the same for the 32192; also the language to use for the 32185, 32186, 32195 and 32196 (see below) |
+| `m32r:BE:32:fpu` | the core: every instruction of the M32R-FPU Software Manual and the EIT vector entries, no peripherals |
+| `m32r:BE:32:fpu-32176` | the core + memory map, interrupt sources and special function registers of the 32176 group |
+| `m32r:BE:32:fpu-32192` | the same for the 32192; also the language to use for the 32185, 32186, 32195 and 32196 (see below) |
 
 All share one compiled definition.
 
@@ -48,11 +48,11 @@ All other general registers, R14 and the condition bit do not survive a call. Ar
 
 | Microcomputer | Language | What differs from the language's own part |
 |---|---|---|
-| 32176 | `v2-32176` | nothing |
-| 32171 | `v2-32176` | a subset: fewer registers and interrupt sources (no CAN1), all at the same addresses; 16 KB of RAM instead of 24 KB |
-| 32192 | `v2-32192` | nothing |
-| 32186, 32196 | `v2-32192` | 64 KB of RAM instead of 176 KB |
-| 32185, 32195 | `v2-32192` | 32 KB of RAM; 512 KB of flash, so the lock registers of the upper flash blocks (`FELBANK`) are not there |
+| 32176 | `fpu-32176` | nothing |
+| 32171 | `fpu-32176` | a subset: fewer registers and interrupt sources (no CAN1), all at the same addresses; 16 KB of RAM instead of 24 KB |
+| 32192 | `fpu-32192` | nothing |
+| 32186, 32196 | `fpu-32192` | 64 KB of RAM instead of 176 KB |
+| 32185, 32195 | `fpu-32192` | 32 KB of RAM; 512 KB of flash, so the lock registers of the upper flash blocks (`FELBANK`) are not there |
 | 32180, 32182 | none | their interrupt vector table and several register addresses match neither language |
 
 Where a microcomputer uses the language of another, the registers and interrupt sources it has are at the same addresses; the language only names more than it has. The RAM block is that of the language's own part, so addresses above the RAM of the actual part do not exist on it:
@@ -69,25 +69,29 @@ Where a microcomputer uses the language of another, the registers and interrupt 
 
 | Analyzer | What it does |
 |---|---|
-| M32R FP Base | Runs the start-up code from the reset vector in the emulator, up to the first call made after FP (R13) was loaded with an address in RAM, and takes that as the data base of the program. FP-relative operands are then shown and resolved as absolute addresses, and the decompiler knows the value of FP. The option "Base address" sets the base by hand. Runs before anything is disassembled. |
-| M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`. Needs one of the per-MCU languages. |
+| M32R FP Base | Runs the start-up code from the reset vector in the emulator up to its first call, and takes the address FP (R13) holds there as the data base of the program, if it lies in RAM. FP-relative operands are then shown and resolved as absolute addresses, and the decompiler knows the value of FP. The option "Base address" sets the base by hand, in hexadecimal. Runs before anything is disassembled; in a program that already has instructions it changes nothing, and the base is changed with the `SetFpBase` script. |
+| M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. An entry that leads to no handler is typed as a plain double word, so that it is not disassembled. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`. Needs one of the per-MCU languages. |
+| M32R Erased Vectors | Types an exception vector that holds erased flash (`FFFFFFFF`) as data. The vectors are entry points, and an erased one would be disassembled as a branch. |
 | M32R Peripheral Registers | Defines the special function registers the language names as byte, word and double word data. |
 | M32R Branch Veneers | Creates the uncalled entries of tables of branches to functions. A word is taken as a veneer only if it is a 32-bit `BRA` to the start of a known function and stands next to another veneer or 32-bit `BRA`. Runs late, when the functions are known. |
-| M32R Literal Pools | Removes a function that analysis made out of constants placed after a function, floating-point values for instance, that happen to decode as instructions. It is recognised by its use: nothing calls or jumps to it, and the function before it reads memory at its first address. Functions with a name given by the user or an import are never removed. |
+| M32R Literal Pools | Removes a function that analysis made out of constants placed after a function, floating-point values for instance, that happen to decode as instructions. It is recognised by its use: nothing calls or jumps to it, and the function before it reads memory at its first address. Functions with a name given by the user or an import are never removed. A removal leaves an analysis bookmark, "Literal Pool"; a function created again at a bookmarked address is kept. |
 | M32R Function Alignment | Sets a warning bookmark on every function that starts at a half-word address. Compilers align functions to a word, so such a start is most often one instruction off. Nothing is changed. |
+
+The analyzers run only on programs that use a language of this module, not on programs of other M32R modules.
 
 ## What is modelled
 
 - All 100 instructions of the manual, including the accumulator and floating-point groups.
-- One condition bit: the register `C`. `PSW` holds the other bits of CR0, and CBR reads as `C`.
-- `TRAP` and `RTE` save and restore the mode bits and the condition bit as the manual describes.
+- One condition bit: the register `C`. `PSW` holds the other bits of CR0, and `C` is the lowest byte of `CBR`.
+- The control registers `PSW`, `SPI`, `SPU`, `BPC` and `FPSR` are global to the decompiler, so a write to one of them shows as an assignment (`PSW = PSW | 0x40` where interrupts are enabled).
+- `TRAP` and `RTE` save and restore the mode bits and the condition bit as the manual describes. `TRAP` saves the address four bytes after itself, which is not word-aligned when it stands in the second half of a word.
 - A 16-bit instruction that ends the flow takes the padding `NOP` of its word along (`RET | NOP`, `JMP R1 | NOP`, `BRA label | NOP`).
 - The two halves of a word: a 32-bit instruction is decoded only at a word boundary, and `F000` is `NOP` only as the second half of a word (`7000` is `NOP` anywhere). At a word boundary `F000` is the start of a 32-bit instruction, as on the processor, so it is left undecoded.
 - The jump through a table of branches that some compilers emit for a `switch` (`BL` to the next word, `ADD R14,Rn`, `JMP R14`) is decoded as an indirect jump, so Ghidra's switch analysis recovers the cases during auto-analysis.
 
-Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.
+Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions, and the loss of the accumulator in `MUL`. A `BL`, `JL` or `TRAP` in the first half of a word returns to the next word, but the listing shows the instruction in the second half as what follows the call; compilers put a `NOP` there.
 
-Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `data/patterns/`. It finds the functions nothing refers to directly, such as those reached only through tables of pointers or not called at all. A function is taken to start at a word boundary after the return of the function before it: at once when it begins by saving registers or making room on the stack, and otherwise only if the code is valid up to its own returns and no other function has claimed it by the end of the analysis. Two instructions that only begin a function (`PUSH R14` followed by `ADDI SP,#-n`, another `PUSH` or `NOP`) are also taken at any word boundary, whatever comes before them, under the same two conditions.
+Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `data/patterns/`. It finds the functions nothing refers to directly, such as those reached only through tables of pointers or not called at all. A function is taken to start at a word boundary after the return of the function before it: at once when it begins by saving registers or making room on the stack, and otherwise only if the code is valid up to its own returns and no other function has claimed it by the end of the analysis. Two instructions that only begin a function (`PUSH R14` followed by `ADDI SP,#-n`, another `PUSH` or the padding `NOP`) are also taken at any word boundary, whatever comes before them, under the same two conditions.
 
 ## Layout
 
@@ -109,6 +113,8 @@ Ghidra's own "Function Start Search" analyzer also runs, with the patterns in `d
 ./build.sh install    # also copy the module into the Ghidra user extensions folder
 ./build.sh package    # also write the extension archive to dist/
 ```
+
+The build needs a Ghidra installation and a JDK that Ghidra supports, `rsync` and `zip`. Set `GHIDRA_INSTALL` to the Ghidra folder and `JAVA_HOME` to the JDK if they are not where the script looks; for `install` on a system other than macOS, set `GHIDRA_USER_EXTENSIONS` to the absolute path of the `Extensions` folder in the Ghidra user settings.
 
 Versions and the release steps: [docs/releasing.md](docs/releasing.md).
 

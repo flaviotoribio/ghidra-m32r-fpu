@@ -17,6 +17,7 @@ import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Program;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.task.TaskMonitor;
+import m32r.program.ModuleLanguage;
 
 /**
  * Finds the branch veneers nothing refers to.
@@ -31,7 +32,6 @@ public final class BranchVeneerAnalyzer extends AbstractAnalyzer {
 	private static final String NAME = "M32R Branch Veneers";
 	private static final String DESCRIPTION =
 		"Creates the uncalled entries of tables of branches to functions.";
-	private static final String PROCESSOR_NAME = "m32r";
 
 	private static final String BRANCH_MNEMONIC = "BRA";
 	private static final int LONG_BRANCH_OPCODE = 0xFF;
@@ -47,7 +47,7 @@ public final class BranchVeneerAnalyzer extends AbstractAnalyzer {
 
 	@Override
 	public boolean canAnalyze(Program program) {
-		return PROCESSOR_NAME.equals(program.getLanguage().getProcessor().toString());
+		return ModuleLanguage.isUsedBy(program);
 	}
 
 	@Override

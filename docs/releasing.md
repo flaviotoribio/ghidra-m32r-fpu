@@ -10,7 +10,7 @@
 
 **Module version.** `MAJOR.MINOR.PATCH`. Raise PATCH for a fix, MINOR for a new feature (an instruction, an analyzer, a language, a script) and MAJOR for a change that makes existing programs or scripts need attention, such as a removed language or a renamed register.
 
-**Ghidra version.** Ghidra expects `version` to be its own version, not the version of the extension. On install it compares the two as text; if they differ it shows an "Extension Version Mismatch" dialog and installs only when the user chooses "Install Anyway". It does not check again when it loads an installed extension. The build writes the version of the Ghidra it compiled against, so an archive is made per Ghidra version and its name carries both numbers: `ghidra_<Ghidra version>_PUBLIC_m32r-v2-<module version>.zip`.
+**Ghidra version.** Ghidra expects `version` to be its own version, not the version of the extension. On install it compares the two as text; if they differ it shows an "Extension Version Mismatch" dialog and installs only when the user chooses "Install Anyway". It does not check again when it loads an installed extension. The build writes the version of the Ghidra it compiled against, so an archive is made per Ghidra version and its name carries both numbers: `ghidra_<Ghidra version>_PUBLIC_m32r-fpu-<module version>.zip`.
 
 **Language version.** `major.minor`, stored in every program. What Ghidra does when the module has a different one:
 
@@ -30,7 +30,7 @@ Raise the minor number whenever a change alters how existing bytes decode: instr
 3. Commit, then tag the commit:
 
    ```bash
-   git tag -a v1.0.0 -m "m32r-v2 1.0.0"
+   git tag -a v1.0.0 -m "m32r-fpu 1.0.0"
    ```
 
 4. Build the archive from the tagged commit, with `GHIDRA_INSTALL` pointing at the Ghidra version the archive is for:
@@ -45,11 +45,13 @@ Raise the minor number whenever a change alters how existing bytes decode: instr
 
    ```bash
    git push origin main v1.0.0
-   gh release create v1.0.0 dist/ghidra_*_m32r-v2-1.0.0.zip --title "m32r-v2 1.0.0" --notes "What changed."
+   gh release create v1.0.0 dist/ghidra_*_m32r-fpu-1.0.0.zip --title "m32r-fpu 1.0.0" --notes "What changed."
    ```
 
    An archive for another Ghidra version can be added to the same release later with `gh release upload v1.0.0 <archive>`.
 
 ## What the archive holds
 
-One folder, `m32r-v2`, with what Ghidra needs at run time: `extension.properties`, `Module.manifest`, `data/` including the compiled `m32r.sla`, `lib/m32r-v2.jar` with its sources beside it, `ghidra_scripts/`, the guides, `README.md`, `LICENSE` and `NOTICE`. The tests, the harness and the software manual are not in it.
+One folder, `m32r-fpu`, with what Ghidra needs at run time: `extension.properties`, `Module.manifest`, `data/` including the compiled `m32r.sla`, `lib/m32r-fpu.jar` with its sources beside it, `ghidra_scripts/`, the guides, `README.md`, `LICENSE` and `NOTICE`. The tests, the harness and the software manual are not in it.
+
+Ghidra looks for analyzers only in a jar whose name starts with the name of the folder the extension is installed in. The folder in the archive and the jar are both named after the module, and they have to stay that way.

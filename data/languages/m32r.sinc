@@ -10,6 +10,9 @@
 #   - R15 is not switched between SPI and SPU when the stack mode bit (SM) changes.
 #   - Division by zero and out-of-range float conversions follow p-code, not the manual.
 #   - The floating-point instructions do not update FPSR and raise no exception.
+#   - MUL leaves the accumulator as it is; the manual says its content is destroyed.
+#   - BL, JL or TRAP in the first half of a word return to the next word, but the listing shows
+#     the instruction in the second half as what follows the call. Compilers put a NOP there.
 
 define alignment=2;
 
@@ -21,12 +24,16 @@ define register offset=0x000 size=4
 	[ R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 FP R14 SP ];
 
 # Control registers and the program counter. PSW holds every bit of CR0 except the condition
-# bit, which is the register C: bit 0 of PSW is always zero here. CR1 (CBR) has no storage of
-# its own, it reads as C.
+# bit, which is the register C: bit 0 of PSW is always zero here.
 define register offset=0x040 size=4 [ PSW SPI SPU BPC FPSR PC ];
 
-# The condition bit, and the bus lock bit set by LOCK and cleared by UNLOCK.
-define register offset=0x080 size=1 [ C LOCK ];
+# CR1 (CBR), and the condition bit C as its lowest byte. The instructions use only C; CBR is
+# there so that storage in it has a name, also in programs that come from other languages.
+define register offset=0x080 size=4 [ CBR ];
+define register offset=0x083 size=1 [ C ];
+
+# The bus lock bit set by LOCK and cleared by UNLOCK.
+define register offset=0x084 size=1 [ LOCK ];
 
 # 56-bit accumulator, kept sign-extended to 64 bits.
 define register offset=0x100 size=8 [ ACC ];
@@ -153,9 +160,16 @@ TrapVector: vector is imm4 [ vector = 0x40 + (imm4 << 2); ] {
 	export *:4 vector;
 }
 
-# The address BL, JL and TRAP return to: the word after the one that holds the instruction.
+# The address BL and JL return to: the word after the one that holds the instruction.
 ReturnAddress: is epsilon {
 	local address:4 = (inst_start & 0xFFFFFFFC) + 4;
+	export address;
+}
+
+# The address TRAP saves in BPC. It is not word-aligned: it tells the handler which half of the
+# word the TRAP was in. RTE returns to the word it points into.
+TrapReturnAddress: is epsilon {
+	local address:4 = inst_start + 4;
 	export address;
 }
 

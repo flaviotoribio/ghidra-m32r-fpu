@@ -263,6 +263,7 @@ compare_results() { # <set>/<profile> <set>/<profile>
 	printf '%-24s %12s %12s %12s   %s\n' rom $RESULT_FILES functions
 	for rom_dir in "$before"/*/; do
 		rom="$(basename "$rom_dir")"
+		[ -f "$rom_dir/summary.txt" ] || continue
 		if [ ! -d "$after/$rom" ]; then
 			printf '%-24s (no result in %s)\n' "$rom" "$2"
 			continue

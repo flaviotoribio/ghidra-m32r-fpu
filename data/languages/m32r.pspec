@@ -6,28 +6,28 @@
 
 	<!-- EIT vector entries. Each holds an instruction, not an address. -->
 	<default_symbols>
-		<symbol name="RI" address="0x00" type="code" entry="true"/>
-		<symbol name="SBI" address="0x10" type="code" entry="true"/>
-		<symbol name="RIE" address="0x20" type="code" entry="true"/>
-		<symbol name="AE" address="0x30" type="code" entry="true"/>
-		<symbol name="TRAP0" address="0x40" type="code" entry="true"/>
-		<symbol name="TRAP1" address="0x44" type="code" entry="true"/>
-		<symbol name="TRAP2" address="0x48" type="code" entry="true"/>
-		<symbol name="TRAP3" address="0x4C" type="code" entry="true"/>
-		<symbol name="TRAP4" address="0x50" type="code" entry="true"/>
-		<symbol name="TRAP5" address="0x54" type="code" entry="true"/>
-		<symbol name="TRAP6" address="0x58" type="code" entry="true"/>
-		<symbol name="TRAP7" address="0x5C" type="code" entry="true"/>
-		<symbol name="TRAP8" address="0x60" type="code" entry="true"/>
-		<symbol name="TRAP9" address="0x64" type="code" entry="true"/>
-		<symbol name="TRAP10" address="0x68" type="code" entry="true"/>
-		<symbol name="TRAP11" address="0x6C" type="code" entry="true"/>
-		<symbol name="TRAP12" address="0x70" type="code" entry="true"/>
-		<symbol name="TRAP13" address="0x74" type="code" entry="true"/>
-		<symbol name="TRAP14" address="0x78" type="code" entry="true"/>
-		<symbol name="TRAP15" address="0x7C" type="code" entry="true"/>
-		<symbol name="EI" address="0x80" type="code" entry="true"/>
-		<symbol name="FPE" address="0x90" type="code" entry="true"/>
+		<symbol name="RI" address="0x00" type="code" entry="true" description="Reset interrupt"/>
+		<symbol name="SBI" address="0x10" type="code" entry="true" description="System break interrupt"/>
+		<symbol name="RIE" address="0x20" type="code" entry="true" description="Reserved instruction exception"/>
+		<symbol name="AE" address="0x30" type="code" entry="true" description="Address exception"/>
+		<symbol name="TRAP0" address="0x40" type="code" entry="true" description="Trap 0"/>
+		<symbol name="TRAP1" address="0x44" type="code" entry="true" description="Trap 1"/>
+		<symbol name="TRAP2" address="0x48" type="code" entry="true" description="Trap 2"/>
+		<symbol name="TRAP3" address="0x4C" type="code" entry="true" description="Trap 3"/>
+		<symbol name="TRAP4" address="0x50" type="code" entry="true" description="Trap 4"/>
+		<symbol name="TRAP5" address="0x54" type="code" entry="true" description="Trap 5"/>
+		<symbol name="TRAP6" address="0x58" type="code" entry="true" description="Trap 6"/>
+		<symbol name="TRAP7" address="0x5C" type="code" entry="true" description="Trap 7"/>
+		<symbol name="TRAP8" address="0x60" type="code" entry="true" description="Trap 8"/>
+		<symbol name="TRAP9" address="0x64" type="code" entry="true" description="Trap 9"/>
+		<symbol name="TRAP10" address="0x68" type="code" entry="true" description="Trap 10"/>
+		<symbol name="TRAP11" address="0x6C" type="code" entry="true" description="Trap 11"/>
+		<symbol name="TRAP12" address="0x70" type="code" entry="true" description="Trap 12"/>
+		<symbol name="TRAP13" address="0x74" type="code" entry="true" description="Trap 13"/>
+		<symbol name="TRAP14" address="0x78" type="code" entry="true" description="Trap 14"/>
+		<symbol name="TRAP15" address="0x7C" type="code" entry="true" description="Trap 15"/>
+		<symbol name="EI" address="0x80" type="code" entry="true" description="External interrupt"/>
+		<symbol name="FPE" address="0x90" type="code" entry="true" description="Floating-point exception"/>
 	</default_symbols>
 
 	<default_memory_blocks>

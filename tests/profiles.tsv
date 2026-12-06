@@ -1,4 +1,4 @@
 # profile	fp	mcu	language id	compiler spec id   (first matching row wins; * = any)
 v2	*	32176	m32r:BE:32:v2-32176	mitsu
-v2	*	32186	m32r:BE:32:v2-32186	mitsu
+v2	*	32192	m32r:BE:32:v2-32192	mitsu
 v2	*	*	m32r:BE:32:v2	mitsu

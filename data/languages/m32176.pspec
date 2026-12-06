@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Renesas M32R-FPU core with the memory map and interrupt sources of the 32176 group. -->
+<!-- Renesas M32R-FPU core with the memory map, interrupt sources and special function registers
+     of the 32176 group. -->
 <processor_spec>
 	<programcounter register="PC"/>
 
@@ -14,57 +15,995 @@
 
 	<default_symbols>
 		<!-- EIT vector entries. Each holds an instruction, not an address. -->
-		<symbol name="RI" address="0x00" type="code" entry="true"/>
-		<symbol name="SBI" address="0x10" type="code" entry="true"/>
-		<symbol name="RIE" address="0x20" type="code" entry="true"/>
-		<symbol name="AE" address="0x30" type="code" entry="true"/>
-		<symbol name="TRAP0" address="0x40" type="code" entry="true"/>
-		<symbol name="TRAP1" address="0x44" type="code" entry="true"/>
-		<symbol name="TRAP2" address="0x48" type="code" entry="true"/>
-		<symbol name="TRAP3" address="0x4C" type="code" entry="true"/>
-		<symbol name="TRAP4" address="0x50" type="code" entry="true"/>
-		<symbol name="TRAP5" address="0x54" type="code" entry="true"/>
-		<symbol name="TRAP6" address="0x58" type="code" entry="true"/>
-		<symbol name="TRAP7" address="0x5C" type="code" entry="true"/>
-		<symbol name="TRAP8" address="0x60" type="code" entry="true"/>
-		<symbol name="TRAP9" address="0x64" type="code" entry="true"/>
-		<symbol name="TRAP10" address="0x68" type="code" entry="true"/>
-		<symbol name="TRAP11" address="0x6C" type="code" entry="true"/>
-		<symbol name="TRAP12" address="0x70" type="code" entry="true"/>
-		<symbol name="TRAP13" address="0x74" type="code" entry="true"/>
-		<symbol name="TRAP14" address="0x78" type="code" entry="true"/>
-		<symbol name="TRAP15" address="0x7C" type="code" entry="true"/>
-		<symbol name="EI" address="0x80" type="code" entry="true"/>
-		<symbol name="FPE" address="0x90" type="code" entry="true"/>
+		<symbol name="RI" address="0x00" type="code" entry="true" description="Reset interrupt"/>
+		<symbol name="SBI" address="0x10" type="code" entry="true" description="System break interrupt"/>
+		<symbol name="RIE" address="0x20" type="code" entry="true" description="Reserved instruction exception"/>
+		<symbol name="AE" address="0x30" type="code" entry="true" description="Address exception"/>
+		<symbol name="TRAP0" address="0x40" type="code" entry="true" description="Trap 0"/>
+		<symbol name="TRAP1" address="0x44" type="code" entry="true" description="Trap 1"/>
+		<symbol name="TRAP2" address="0x48" type="code" entry="true" description="Trap 2"/>
+		<symbol name="TRAP3" address="0x4C" type="code" entry="true" description="Trap 3"/>
+		<symbol name="TRAP4" address="0x50" type="code" entry="true" description="Trap 4"/>
+		<symbol name="TRAP5" address="0x54" type="code" entry="true" description="Trap 5"/>
+		<symbol name="TRAP6" address="0x58" type="code" entry="true" description="Trap 6"/>
+		<symbol name="TRAP7" address="0x5C" type="code" entry="true" description="Trap 7"/>
+		<symbol name="TRAP8" address="0x60" type="code" entry="true" description="Trap 8"/>
+		<symbol name="TRAP9" address="0x64" type="code" entry="true" description="Trap 9"/>
+		<symbol name="TRAP10" address="0x68" type="code" entry="true" description="Trap 10"/>
+		<symbol name="TRAP11" address="0x6C" type="code" entry="true" description="Trap 11"/>
+		<symbol name="TRAP12" address="0x70" type="code" entry="true" description="Trap 12"/>
+		<symbol name="TRAP13" address="0x74" type="code" entry="true" description="Trap 13"/>
+		<symbol name="TRAP14" address="0x78" type="code" entry="true" description="Trap 14"/>
+		<symbol name="TRAP15" address="0x7C" type="code" entry="true" description="Trap 15"/>
+		<symbol name="EI" address="0x80" type="code" entry="true" description="External interrupt"/>
+		<symbol name="FPE" address="0x90" type="code" entry="true" description="Floating-point exception"/>
 
 		<!-- ICU vector table. Each entry holds an address. -->
-		<symbol name="icu_mjt_input_4" address="0x94"/>
-		<symbol name="icu_mjt_input_3" address="0x98"/>
-		<symbol name="icu_mjt_input_2" address="0x9C"/>
-		<symbol name="icu_mjt_input_1" address="0xA0"/>
-		<symbol name="icu_mjt_output_7" address="0xA8"/>
-		<symbol name="icu_mjt_output_6" address="0xAC"/>
-		<symbol name="icu_mjt_output_5" address="0xB0"/>
-		<symbol name="icu_mjt_output_4" address="0xB4"/>
-		<symbol name="icu_mjt_output_3" address="0xB8"/>
-		<symbol name="icu_mjt_output_2" address="0xBC"/>
-		<symbol name="icu_mjt_output_1" address="0xC0"/>
-		<symbol name="icu_mjt_output_0" address="0xC4"/>
-		<symbol name="icu_dma0_4" address="0xC8"/>
-		<symbol name="icu_sio1_rx" address="0xCC"/>
-		<symbol name="icu_sio1_tx" address="0xD0"/>
-		<symbol name="icu_sio0_rx" address="0xD4"/>
-		<symbol name="icu_sio0_tx" address="0xD8"/>
-		<symbol name="icu_ad0" address="0xDC"/>
-		<symbol name="icu_dma5_9" address="0xE8"/>
-		<symbol name="icu_sio2_3" address="0xEC"/>
-		<symbol name="icu_rtd" address="0xF0"/>
-		<symbol name="icu_can0_txrx_error" address="0x10C"/>
-		<symbol name="icu_can1_txrx_error" address="0x110"/>
+		<symbol name="icu_mjt_input_4" address="0x94" description="Handler address of the MJT input interrupt 4"/>
+		<symbol name="icu_mjt_input_3" address="0x98" description="Handler address of the MJT input interrupt 3"/>
+		<symbol name="icu_mjt_input_2" address="0x9C" description="Handler address of the MJT input interrupt 2"/>
+		<symbol name="icu_mjt_input_1" address="0xA0" description="Handler address of the MJT input interrupt 1"/>
+		<symbol name="icu_mjt_output_7" address="0xA8" description="Handler address of the MJT output interrupt 7"/>
+		<symbol name="icu_mjt_output_6" address="0xAC" description="Handler address of the MJT output interrupt 6"/>
+		<symbol name="icu_mjt_output_5" address="0xB0" description="Handler address of the MJT output interrupt 5"/>
+		<symbol name="icu_mjt_output_4" address="0xB4" description="Handler address of the MJT output interrupt 4"/>
+		<symbol name="icu_mjt_output_3" address="0xB8" description="Handler address of the MJT output interrupt 3"/>
+		<symbol name="icu_mjt_output_2" address="0xBC" description="Handler address of the MJT output interrupt 2"/>
+		<symbol name="icu_mjt_output_1" address="0xC0" description="Handler address of the MJT output interrupt 1"/>
+		<symbol name="icu_mjt_output_0" address="0xC4" description="Handler address of the MJT output interrupt 0"/>
+		<symbol name="icu_dma0_4" address="0xC8" description="Handler address of the DMA0-4 interrupt"/>
+		<symbol name="icu_sio1_rx" address="0xCC" description="Handler address of the SIO1 receive interrupt"/>
+		<symbol name="icu_sio1_tx" address="0xD0" description="Handler address of the SIO1 transmit interrupt"/>
+		<symbol name="icu_sio0_rx" address="0xD4" description="Handler address of the SIO0 receive interrupt"/>
+		<symbol name="icu_sio0_tx" address="0xD8" description="Handler address of the SIO0 transmit interrupt"/>
+		<symbol name="icu_ad0" address="0xDC" description="Handler address of the A/D0 conversion interrupt"/>
+		<symbol name="icu_dma5_9" address="0xE8" description="Handler address of the DMA5-9 interrupt"/>
+		<symbol name="icu_sio2_3" address="0xEC" description="Handler address of the SIO2, 3 transmit / receive interrupt"/>
+		<symbol name="icu_rtd" address="0xF0" description="Handler address of the RTD interrupt"/>
+		<symbol name="icu_can0_txrx_error" address="0x10C" description="Handler address of the CAN0 transmit / receive and error interrupt"/>
+		<symbol name="icu_can1_txrx_error" address="0x110" description="Handler address of the CAN1 transmit / receive and error interrupt"/>
+
+		<!-- Special function registers, written by tools/GenPspec.java from the Renesas SFR
+		     header of the group. Do not edit between the markers. -->
+		<!-- BEGIN GENERATED SFR SYMBOLS -->
+		<symbol name="IVECT" address="0x800000" size="2" description="Interrupt Vector register"/>
+		<symbol name="IMASK" address="0x800004" size="1" description="Interrupt Request Mask register"/>
+		<symbol name="SBICR" address="0x800006" size="1" description="SBI Control register"/>
+		<symbol name="ICAN0CR" address="0x800060" size="1" description="CAN0 Transmit/Receive &amp;amp; Error Interrupt Control register"/>
+		<symbol name="IRTDCR" address="0x800067" size="1" description="RTD Interrupt Control register"/>
+		<symbol name="ISIO23CR" address="0x800068" size="1" description="SIO2, 3 Transmit/Receive Interrupt Control register"/>
+		<symbol name="IDMA59CR" address="0x800069" size="1" description="DMA5-9 Interrupt Control register"/>
+		<symbol name="IAD0CCR" address="0x80006C" size="1" description="A-D0 Conversion Interrupt Control register"/>
+		<symbol name="ISIO0TXCR" address="0x80006D" size="1" description="SIO0 Transmit Interrupt Control register"/>
+		<symbol name="ISIO0RXCR" address="0x80006E" size="1" description="SIO0 Receive Interrupt Control register"/>
+		<symbol name="ISIO1TXCR" address="0x80006F" size="1" description="SIO1 Transmit Interrupt Control register"/>
+		<symbol name="ISIO1RXCR" address="0x800070" size="1" description="SIO1 Receive Interrupt Control register"/>
+		<symbol name="IDMA04CR" address="0x800071" size="1" description="DMA0-4 Interrupt Control register"/>
+		<symbol name="IMJTOCR0" address="0x800072" size="1" description="MJT Output Interrupt Control register0"/>
+		<symbol name="IMJTOCR1" address="0x800073" size="1" description="MJT Output Interrupt Control register1"/>
+		<symbol name="IMJTOCR2" address="0x800074" size="1" description="MJT Output Interrupt Control register2"/>
+		<symbol name="IMJTOCR3" address="0x800075" size="1" description="MJT Output Interrupt Control register3"/>
+		<symbol name="IMJTOCR4" address="0x800076" size="1" description="MJT Output Interrupt Control register4"/>
+		<symbol name="IMJTOCR5" address="0x800077" size="1" description="MJT Output Interrupt Control register5"/>
+		<symbol name="IMJTOCR6" address="0x800078" size="1" description="MJT Output Interrupt Control register6"/>
+		<symbol name="IMJTOCR7" address="0x800079" size="1" description="MJT Output Interrupt Control register7"/>
+		<symbol name="IMJTICR1" address="0x80007B" size="1" description="MJT Input Interrupt Control register1"/>
+		<symbol name="IMJTICR2" address="0x80007C" size="1" description="MJT Input Interrupt Control register2"/>
+		<symbol name="IMJTICR3" address="0x80007D" size="1" description="MJT Input Interrupt Control register3"/>
+		<symbol name="IMJTICR4" address="0x80007E" size="1" description="MJT Input Interrupt Control register4"/>
+		<symbol name="ICAN1CR" address="0x80007F" size="1" description="CAN1 Transmit/Receive &amp; Error Interrupt Control register"/>
+		<symbol name="AD0SIM0" address="0x800080" size="1" description="A-D0 Single Mode register0"/>
+		<symbol name="AD0SIM1" address="0x800081" size="1" description="A-D0 Single Mode register1"/>
+		<symbol name="AD0SCM0" address="0x800084" size="1" description="A-D0 Scan Mode register0"/>
+		<symbol name="AD0SCM1" address="0x800085" size="1" description="A-D0 Scan Mode register1"/>
+		<symbol name="AD0DDACR" address="0x800086" size="1" description="A-D0 Disconnection Detection Assist Control register"/>
+		<symbol name="AD0CVSCR" address="0x800087" size="1" description="A-D0 Conversion Speed Control register"/>
+		<symbol name="AD0SAR" address="0x800088" size="2" description="A-D0 Successively Approximation register"/>
+		<symbol name="AD0DDASEL" address="0x80008A" size="2" description="A-D0 Disconnection Detection Assist Method Select register"/>
+		<symbol name="AD0CMP" address="0x80008C" size="2" description="A-D0 Comparate Data register"/>
+		<symbol name="AD0DT0" address="0x800090" size="2" description="10-bit A-D0 Data register0"/>
+		<symbol name="AD0DT1" address="0x800092" size="2" description="10-bit A-D0 Data register1"/>
+		<symbol name="AD0DT2" address="0x800094" size="2" description="10-bit A-D0 Data register2"/>
+		<symbol name="AD0DT3" address="0x800096" size="2" description="10-bit A-D0 Data register3"/>
+		<symbol name="AD0DT4" address="0x800098" size="2" description="10-bit A-D0 Data register4"/>
+		<symbol name="AD0DT5" address="0x80009A" size="2" description="10-bit A-D0 Data register5"/>
+		<symbol name="AD0DT6" address="0x80009C" size="2" description="10-bit A-D0 Data register6"/>
+		<symbol name="AD0DT7" address="0x80009E" size="2" description="10-bit A-D0 Data register7"/>
+		<symbol name="AD0DT8" address="0x8000A0" size="2" description="10-bit A-D0 Data register8"/>
+		<symbol name="AD0DT9" address="0x8000A2" size="2" description="10-bit A-D0 Data register9"/>
+		<symbol name="AD0DT10" address="0x8000A4" size="2" description="10-bit A-D0 Data register10"/>
+		<symbol name="AD0DT11" address="0x8000A6" size="2" description="10-bit A-D0 Data register11"/>
+		<symbol name="AD0DT12" address="0x8000A8" size="2" description="10-bit A-D0 Data register12"/>
+		<symbol name="AD0DT13" address="0x8000AA" size="2" description="10-bit A-D0 Data register13"/>
+		<symbol name="AD0DT14" address="0x8000AC" size="2" description="10-bit A-D0 Data register14"/>
+		<symbol name="AD0DT15" address="0x8000AE" size="2" description="10-bit A-D0 Data register15"/>
+		<symbol name="AD08DT0" address="0x8000D1" size="1" description="8-bit A-D0 Data register0"/>
+		<symbol name="AD08DT1" address="0x8000D3" size="1" description="8-bit A-D0 Data register1"/>
+		<symbol name="AD08DT2" address="0x8000D5" size="1" description="8-bit A-D0 Data register2"/>
+		<symbol name="AD08DT3" address="0x8000D7" size="1" description="8-bit A-D0 Data register3"/>
+		<symbol name="AD08DT4" address="0x8000D9" size="1" description="8-bit A-D0 Data register4"/>
+		<symbol name="AD08DT5" address="0x8000DB" size="1" description="8-bit A-D0 Data register5"/>
+		<symbol name="AD08DT6" address="0x8000DD" size="1" description="8-bit A-D0 Data register6"/>
+		<symbol name="AD08DT7" address="0x8000DF" size="1" description="8-bit A-D0 Data register7"/>
+		<symbol name="AD08DT8" address="0x8000E1" size="1" description="8-bit A-D0 Data register8"/>
+		<symbol name="AD08DT9" address="0x8000E3" size="1" description="8-bit A-D0 Data register9"/>
+		<symbol name="AD08DT10" address="0x8000E5" size="1" description="8-bit A-D0 Data register10"/>
+		<symbol name="AD08DT11" address="0x8000E7" size="1" description="8-bit A-D0 Data register11"/>
+		<symbol name="AD08DT12" address="0x8000E9" size="1" description="8-bit A-D0 Data register12"/>
+		<symbol name="AD08DT13" address="0x8000EB" size="1" description="8-bit A-D0 Data register13"/>
+		<symbol name="AD08DT14" address="0x8000ED" size="1" description="8-bit A-D0 Data register14"/>
+		<symbol name="AD08DT15" address="0x8000EF" size="1" description="8-bit A-D0 Data register15"/>
+		<symbol name="SI23STAT" address="0x800100" size="1" description="SIO2, 3 Interrupt Request Status register"/>
+		<symbol name="SI03MASK" address="0x800101" size="1" description="SIO0-3 Interrupt Request Mask register"/>
+		<symbol name="SI03SEL" address="0x800102" size="1" description="SIO0-3 Interrupt Request Select register"/>
+		<symbol name="S0TCNT" address="0x800110" size="1" description="SIO0 Transmit Control register"/>
+		<symbol name="S0MOD" address="0x800111" size="1" description="SIO0 Transmit/Receive Mode register"/>
+		<symbol name="S0TXB" address="0x800112" size="2" description="SIO0 Transmit Buffer register"/>
+		<symbol name="S0TXB_L" address="0x800113" description="SIO0 Transmit Buffer register (Lower 8-bit)"/>
+		<symbol name="S0RXB" address="0x800114" size="2" description="SIO0 Receive Buffer register"/>
+		<symbol name="S0RXB_L" address="0x800115" description="SIO0 Receive Buffer register (Lower 8-bit)"/>
+		<symbol name="S0RCNT" address="0x800116" size="1" description="SIO0 Receive Control register"/>
+		<symbol name="S0BAUR" address="0x800117" size="1" description="SIO0 Baud Rate register"/>
+		<symbol name="S0SMOD" address="0x800118" size="1" description="SIO0 Special Mode register"/>
+		<symbol name="S1TCNT" address="0x800120" size="1" description="SIO1 Transmit Control register"/>
+		<symbol name="S1MOD" address="0x800121" size="1" description="SIO1 Transmit/Receive Mode register"/>
+		<symbol name="S1TXB" address="0x800122" size="2" description="SIO1 Transmit Buffer register"/>
+		<symbol name="S1TXB_L" address="0x800123" description="SIO1 Transmit Buffer register(Lower 8-bit)"/>
+		<symbol name="S1RXB" address="0x800124" size="2" description="SIO1 Receive Buffer register"/>
+		<symbol name="S1RXB_L" address="0x800125" description="SIO1 Receive Buffer register(Lower 8-bit)"/>
+		<symbol name="S1RCNT" address="0x800126" size="1" description="SIO1 Receive Control register"/>
+		<symbol name="S1BAUR" address="0x800127" size="1" description="SIO1 Baud Rate register"/>
+		<symbol name="S1SMOD" address="0x800128" size="1" description="SIO1 Special Mode register"/>
+		<symbol name="S2TCNT" address="0x800130" size="1" description="SIO2 Transmit Control register"/>
+		<symbol name="S2MOD" address="0x800131" size="1" description="SIO2 Transmit/Receive Mode register"/>
+		<symbol name="S2TXB" address="0x800132" size="2" description="SIO2 Transmit Buffer register"/>
+		<symbol name="S2TXB_L" address="0x800133" description="SIO2 Transmit Buffer register(Lower 8-bit)"/>
+		<symbol name="S2RXB" address="0x800134" size="2" description="SIO2 Receive Buffer register"/>
+		<symbol name="S2RXB_L" address="0x800135" description="SIO2 Receive Buffer register(Lower 8-bit)"/>
+		<symbol name="S2RCNT" address="0x800136" size="1" description="SIO2 Receive Control register"/>
+		<symbol name="S2BAUR" address="0x800137" size="1" description="SIO2 Baud Rate register"/>
+		<symbol name="S3TCNT" address="0x800140" size="1" description="SIO3 Transmit Control register"/>
+		<symbol name="S3MOD" address="0x800141" size="1" description="SIO3 Transmit/Receive Mode register"/>
+		<symbol name="S3TXB" address="0x800142" size="2" description="SIO3 Transmit Buffer register"/>
+		<symbol name="S3TXB_L" address="0x800143" description="SIO3 Transmit Buffer register(Lower 8-bit)"/>
+		<symbol name="S3RXB" address="0x800144" size="2" description="SIO3 Receive Buffer register"/>
+		<symbol name="S3RXB_L" address="0x800145" description="SIO3 Receive Buffer register(Lower 8-bit)"/>
+		<symbol name="S3RCNT" address="0x800146" size="1" description="SIO3 Receive Control register"/>
+		<symbol name="S3BAUR" address="0x800147" size="1" description="SIO3 Baud Rate register"/>
+		<symbol name="WTCCR" address="0x800180" size="1" description="Wait Cycles Control register"/>
+		<symbol name="CKIEBCR" address="0x800201" size="1" description="Clock Bus &amp;amp; Input Event Bus Control register"/>
+		<symbol name="PRS0" address="0x800202" size="1" description="Prescaler register0"/>
+		<symbol name="PRS1" address="0x800203" size="1" description="Prescaler register1"/>
+		<symbol name="PRS2" address="0x800204" size="1" description="Prescaler register2"/>
+		<symbol name="OEBCR" address="0x800205" size="1" description="Output Event Bus Control register"/>
+		<symbol name="TCLKCR" address="0x800210" size="2" description="TCLK Input Control register"/>
+		<symbol name="TINCR0" address="0x800212" size="2" description="TIN Input Control register0"/>
+		<symbol name="TINCR3" address="0x800218" size="2" description="TIN Input Control register3"/>
+		<symbol name="TINCR4" address="0x80021A" size="2" description="TIN Input Control register4"/>
+		<symbol name="FFS0" address="0x800220" size="2" description="F/F Source Select register0"/>
+		<symbol name="FFS1" address="0x800223" size="1" description="F/F Source Select register1"/>
+		<symbol name="FFP0" address="0x800224" size="2" description="F/F Protect register0"/>
+		<symbol name="FFD0" address="0x800226" size="2" description="F/F Data register0"/>
+		<symbol name="FFP1" address="0x800229" size="1" description="F/F Protect register1"/>
+		<symbol name="FFD1" address="0x80022B" size="1" description="F/F Data register1"/>
+		<symbol name="TOPIR0" address="0x800230" size="1" description="TOP Interrupt Request Control register0"/>
+		<symbol name="TOPIR1" address="0x800231" size="1" description="TOP Interrupt Request Control register1"/>
+		<symbol name="TOPIR2" address="0x800232" size="1" description="TOP Interrupt Request Control register2"/>
+		<symbol name="TOPIR3" address="0x800233" size="1" description="TOP Interrupt Request Control register3"/>
+		<symbol name="TIOIR0" address="0x800234" size="1" description="TIO Interrupt Request Control register0"/>
+		<symbol name="TIOIR1" address="0x800235" size="1" description="TIO Interrupt Request Control register1"/>
+		<symbol name="TIOIR2" address="0x800236" size="1" description="TIO Interrupt Request Control register2"/>
+		<symbol name="TMSIR" address="0x800237" size="1" description="TMS Interrupt Request Control register"/>
+		<symbol name="TINIR0" address="0x800238" size="1" description="TIN Interrupt Request Control register0"/>
+		<symbol name="TINIR1" address="0x800239" size="1" description="TIN Interrupt Request Control register1"/>
+		<symbol name="TINIR4" address="0x80023C" size="1" description="TIN Interrupt Request Control register4"/>
+		<symbol name="TINIR5" address="0x80023D" size="1" description="TIN Interrupt Request Control register5"/>
+		<symbol name="TINIR6" address="0x80023E" size="1" description="TIN Interrupt Request Control register6"/>
+		<symbol name="TOP0CT" address="0x800240" size="2" description="TOP0 Counter"/>
+		<symbol name="TOP0RL" address="0x800242" size="2" description="TOP0 Reload register"/>
+		<symbol name="TOP0CC" address="0x800246" size="2" description="TOP0 Correction register"/>
+		<symbol name="TOP1CT" address="0x800250" size="2" description="TOP1 Counter"/>
+		<symbol name="TOP1RL" address="0x800252" size="2" description="TOP1 Reload register"/>
+		<symbol name="TOP1CC" address="0x800256" size="2" description="TOP1 Correction register"/>
+		<symbol name="TOP2CT" address="0x800260" size="2" description="TOP2 Counter"/>
+		<symbol name="TOP2RL" address="0x800262" size="2" description="TOP2 Reload register"/>
+		<symbol name="TOP2CC" address="0x800266" size="2" description="TOP2 Correction register"/>
+		<symbol name="TOP3CT" address="0x800270" size="2" description="TOP3 Counter"/>
+		<symbol name="TOP3RL" address="0x800272" size="2" description="TOP3 Reload register"/>
+		<symbol name="TOP3CC" address="0x800276" size="2" description="TOP3 Correction register"/>
+		<symbol name="TOP4CT" address="0x800280" size="2" description="TOP4 Counter"/>
+		<symbol name="TOP4RL" address="0x800282" size="2" description="TOP4 Reload register"/>
+		<symbol name="TOP4CC" address="0x800286" size="2" description="TOP4 Correction register"/>
+		<symbol name="TOP5CT" address="0x800290" size="2" description="TOP5 Counter"/>
+		<symbol name="TOP5RL" address="0x800292" size="2" description="TOP5 Reload register"/>
+		<symbol name="TOP5CC" address="0x800296" size="2" description="TOP5 Correction register"/>
+		<symbol name="TOP05CR0" address="0x80029A" size="2" description="TOP0-5 Control register0"/>
+		<symbol name="TOP05CR1" address="0x80029D" size="1" description="TOP0-5 Control register1"/>
+		<symbol name="TOP6CT" address="0x8002A0" size="2" description="TOP6 Counter"/>
+		<symbol name="TOP6RL" address="0x8002A2" size="2" description="TOP6 Reload register"/>
+		<symbol name="TOP6CC" address="0x8002A6" size="2" description="TOP6 Correction register"/>
+		<symbol name="TOP67CR" address="0x8002AA" size="2" description="TOP6, 7 Control register"/>
+		<symbol name="TOP7CT" address="0x8002B0" size="2" description="TOP7 Counter"/>
+		<symbol name="TOP7RL" address="0x8002B2" size="2" description="TOP7 Reload register"/>
+		<symbol name="TOP7CC" address="0x8002B6" size="2" description="TOP7 Correction register"/>
+		<symbol name="TOP8CT" address="0x8002C0" size="2" description="TOP8 Counter"/>
+		<symbol name="TOP8RL" address="0x8002C2" size="2" description="TOP8 Reload register"/>
+		<symbol name="TOP8CC" address="0x8002C6" size="2" description="TOP8 Correction register"/>
+		<symbol name="TOP9CT" address="0x8002D0" size="2" description="TOP9 Counter"/>
+		<symbol name="TOP9RL" address="0x8002D2" size="2" description="TOP9 Reload register"/>
+		<symbol name="TOP9CC" address="0x8002D6" size="2" description="TOP9 Correction register"/>
+		<symbol name="TOP10CT" address="0x8002E0" size="2" description="TOP10 Counter"/>
+		<symbol name="TOP10RL" address="0x8002E2" size="2" description="TOP10 Reload register"/>
+		<symbol name="TOP10CC" address="0x8002E6" size="2" description="TOP10 Correction register"/>
+		<symbol name="TOP810CR" address="0x8002EA" size="2" description="TOP8-10 Control register"/>
+		<symbol name="TOPEEN" address="0x8002FA" size="2" description="TOP0-10 External Enable Input register"/>
+		<symbol name="TOPPRO" address="0x8002FC" size="2" description="TOP0-10 Enable Protect register"/>
+		<symbol name="TOPCEN" address="0x8002FE" size="2" description="TOP0-10 Count Enable register"/>
+		<symbol name="TIO0CT" address="0x800300" size="2" description="TIO0 Counter"/>
+		<symbol name="TIO0RL1" address="0x800304" size="2" description="TIO0 Reload1 register"/>
+		<symbol name="TIO0RL0" address="0x800306" size="2" description="TIO0 Reload0/Measurement register"/>
+		<symbol name="TIO1CT" address="0x800310" size="2" description="TIO1 Counter"/>
+		<symbol name="TIO1RL1" address="0x800314" size="2" description="TIO1 Reload1 register"/>
+		<symbol name="TIO1RL0" address="0x800316" size="2" description="TIO1 Reload0/Measurement register"/>
+		<symbol name="TIO03CR0" address="0x80031A" size="2" description="TIO0-3 Control register0"/>
+		<symbol name="TIO03CR1" address="0x80031D" size="1" description="TIO0-3 Control register1"/>
+		<symbol name="TIO2CT" address="0x800320" size="2" description="TIO2 Counter"/>
+		<symbol name="TIO2RL1" address="0x800324" size="2" description="TIO2 Reload1 register"/>
+		<symbol name="TIO2RL0" address="0x800326" size="2" description="TIO2 Reload0/Measurement register"/>
+		<symbol name="TIO3CT" address="0x800330" size="2" description="TIO3 Counter"/>
+		<symbol name="TIO3RL1" address="0x800334" size="2" description="TIO3 Reload1 register"/>
+		<symbol name="TIO3RL0" address="0x800336" size="2" description="TIO3 Reload0/Measurement register"/>
+		<symbol name="TIO4CT" address="0x800340" size="2" description="TIO4 Counter"/>
+		<symbol name="TIO4RL1" address="0x800344" size="2" description="TIO4 Reload1 register"/>
+		<symbol name="TIO4RL0" address="0x800346" size="2" description="TIO4 Reload0/Measurement register"/>
+		<symbol name="TIO4CR" address="0x80034A" size="1" description="TIO4 Control register"/>
+		<symbol name="TIO5CR" address="0x80034B" size="1" description="TIO5 Control register"/>
+		<symbol name="TIO5CT" address="0x800350" size="2" description="TIO5 Counter"/>
+		<symbol name="TIO5RL1" address="0x800354" size="2" description="TIO5 Reload1 register"/>
+		<symbol name="TIO5RL0" address="0x800356" size="2" description="TIO5 Reload0/Measurement register"/>
+		<symbol name="TIO6CT" address="0x800360" size="2" description="TIO6 Counter"/>
+		<symbol name="TIO6RL1" address="0x800364" size="2" description="TIO6 Reload1 register"/>
+		<symbol name="TIO6RL0" address="0x800366" size="2" description="TIO6 Reload0/Measurement register"/>
+		<symbol name="TIO6CR" address="0x80036A" size="1" description="TIO6 Control register"/>
+		<symbol name="TIO7CR" address="0x80036B" size="1" description="TIO7 Control register"/>
+		<symbol name="TIO7CT" address="0x800370" size="2" description="TIO7 Counter"/>
+		<symbol name="TIO7RL1" address="0x800374" size="2" description="TIO7 Reload1 register"/>
+		<symbol name="TIO7RL0" address="0x800376" size="2" description="TIO7 Reload0/Measurement register"/>
+		<symbol name="TIO8CT" address="0x800380" size="2" description="TIO8 Counter"/>
+		<symbol name="TIO8RL1" address="0x800384" size="2" description="TIO8 Reload1 register"/>
+		<symbol name="TIO8RL0" address="0x800386" size="2" description="TIO8 Reload0/Measurement register"/>
+		<symbol name="TIO8CR" address="0x80038A" size="1" description="TIO8 Control register"/>
+		<symbol name="TIO9CR" address="0x80038B" size="1" description="TIO9 Control register"/>
+		<symbol name="TIO9CT" address="0x800390" size="2" description="TIO9 Counter"/>
+		<symbol name="TIO9RL1" address="0x800394" size="2" description="TIO9 Reload1 register"/>
+		<symbol name="TIO9RL0" address="0x800396" size="2" description="TIO9 Reload0/Measurement register"/>
+		<symbol name="TIOPRO" address="0x8003BC" size="2" description="TIO0-9 Enable Protect register"/>
+		<symbol name="TIOCEN" address="0x8003BE" size="2" description="TIO0-9 Count Enable register"/>
+		<symbol name="TMS0CT" address="0x8003C0" size="2" description="TMS0 Counter"/>
+		<symbol name="TMS0MR3" address="0x8003C2" size="2" description="TMS0 Measurement3 register"/>
+		<symbol name="TMS0MR2" address="0x8003C4" size="2" description="TMS0 Measurement2 register"/>
+		<symbol name="TMS0MR1" address="0x8003C6" size="2" description="TMS0 Measurement1 register"/>
+		<symbol name="TMS0MR0" address="0x8003C8" size="2" description="TMS0 Measurement0 register"/>
+		<symbol name="TMS0CR" address="0x8003CA" size="1" description="TMS0 Control register"/>
+		<symbol name="TMS1CR" address="0x8003CB" size="1" description="TMS1 Control register"/>
+		<symbol name="TMS1CT" address="0x8003D0" size="2" description="TMS1 Counter"/>
+		<symbol name="TMS1MR3" address="0x8003D2" size="2" description="TMS1 Measurement3 register"/>
+		<symbol name="TMS1MR2" address="0x8003D4" size="2" description="TMS1 Measurement2 register"/>
+		<symbol name="TMS1MR1" address="0x8003D6" size="2" description="TMS1 Measurement1 register"/>
+		<symbol name="TMS1MR0" address="0x8003D8" size="2" description="TMS1 Measurement0 register"/>
+		<symbol name="TML0CT" address="0x8003E0" size="4" description="TML0 Counter"/>
+		<symbol name="TML0CR" address="0x8003EB" size="1" description="TML0 Control register"/>
+		<symbol name="TML0MR3" address="0x8003F0" size="4" description="TML0 Measurement3 register"/>
+		<symbol name="TML0MR2" address="0x8003F4" size="4" description="TML0 Measurement2 register"/>
+		<symbol name="TML0MR1" address="0x8003F8" size="4" description="TML0 Measurement1 register"/>
+		<symbol name="TML0MR0" address="0x8003FC" size="4" description="TML0 Measurement0 register"/>
+		<symbol name="DM04ITST" address="0x800400" size="1" description="DMA0-4 Interrupt Request Status register"/>
+		<symbol name="DM04ITMK" address="0x800401" size="1" description="DMA0-4 Interrupt Request Mask register"/>
+		<symbol name="DM59ITST" address="0x800408" size="1" description="DMA5-9 Interrupt Request Status register"/>
+		<symbol name="DM59ITMK" address="0x800409" size="1" description="DMA5-9 Interrupt Request Mask register"/>
+		<symbol name="DM0CNT" address="0x800410" size="1" description="DMA0 Control register"/>
+		<symbol name="DM0TCT" address="0x800411" size="1" description="DMA0 Transmit Count register"/>
+		<symbol name="DM0SA" address="0x800412" size="2" description="DMA0 Source Address register"/>
+		<symbol name="DM0DA" address="0x800414" size="2" description="DMA0 Destination Address register"/>
+		<symbol name="DM5CNT" address="0x800418" size="1" description="DMA5 Control register"/>
+		<symbol name="DM5TCT" address="0x800419" size="1" description="DMA5 Transmit Count register"/>
+		<symbol name="DM5SA" address="0x80041A" size="2" description="DMA5 Source Address register"/>
+		<symbol name="DM5DA" address="0x80041C" size="2" description="DMA5 Destination Address register"/>
+		<symbol name="DM1CNT" address="0x800420" size="1" description="DMA1 Control register"/>
+		<symbol name="DM1TCT" address="0x800421" size="1" description="DMA1 Transmit Count register"/>
+		<symbol name="DM1SA" address="0x800422" size="2" description="DMA1 Source Address register"/>
+		<symbol name="DM1DA" address="0x800424" size="2" description="DMA1 Destination Address register"/>
+		<symbol name="DM6CNT" address="0x800428" size="1" description="DMA6 Control register"/>
+		<symbol name="DM6TCT" address="0x800429" size="1" description="DMA6 Transmit Count register"/>
+		<symbol name="DM6SA" address="0x80042A" size="2" description="DMA6 Source Address register"/>
+		<symbol name="DM6DA" address="0x80042C" size="2" description="DMA6 Destination Address register"/>
+		<symbol name="DM2CNT" address="0x800430" size="1" description="DMA2 Control register"/>
+		<symbol name="DM2TCT" address="0x800431" size="1" description="DMA2 Transmit Count register"/>
+		<symbol name="DM2SA" address="0x800432" size="2" description="DMA2 Source Address register"/>
+		<symbol name="DM2DA" address="0x800434" size="2" description="DMA2 Destination Address register"/>
+		<symbol name="DM7CNT" address="0x800438" size="1" description="DMA7 Control register"/>
+		<symbol name="DM7TCT" address="0x800439" size="1" description="DMA7 Transmit Count register"/>
+		<symbol name="DM7SA" address="0x80043A" size="2" description="DMA7 Source Address register"/>
+		<symbol name="DM7DA" address="0x80043C" size="2" description="DMA7 Destination Address register"/>
+		<symbol name="DM3CNT" address="0x800440" size="1" description="DMA3 Control register"/>
+		<symbol name="DM3TCT" address="0x800441" size="1" description="DMA3 Transmit Count register"/>
+		<symbol name="DM3SA" address="0x800442" size="2" description="DMA3 Source Address register"/>
+		<symbol name="DM3DA" address="0x800444" size="2" description="DMA3 Destination Address register"/>
+		<symbol name="DM8CNT" address="0x800448" size="1" description="DMA8 Control register"/>
+		<symbol name="DM8TCT" address="0x800449" size="1" description="DMA8 Transmit Count register"/>
+		<symbol name="DM8SA" address="0x80044A" size="2" description="DMA8 Source Address register"/>
+		<symbol name="DM8DA" address="0x80044C" size="2" description="DMA8 Destination Address register"/>
+		<symbol name="DM4CNT" address="0x800450" size="1" description="DMA4 Control register"/>
+		<symbol name="DM4TCT" address="0x800451" size="1" description="DMA4 Transmit Count register"/>
+		<symbol name="DM4SA" address="0x800452" size="2" description="DMA4 Source Address register"/>
+		<symbol name="DM4DA" address="0x800454" size="2" description="DMA4 Destination Address register"/>
+		<symbol name="DM9CNT" address="0x800458" size="1" description="DMA9 Control register"/>
+		<symbol name="DM9TCT" address="0x800459" size="1" description="DMA9 Transmit Count register"/>
+		<symbol name="DM9SA" address="0x80045A" size="2" description="DMA9 Source Address register"/>
+		<symbol name="DM9DA" address="0x80045C" size="2" description="DMA9 Destination Address register"/>
+		<symbol name="DM0SRI" address="0x800460" size="2" description="DMA0 Software Transfer Request register"/>
+		<symbol name="DM1SRI" address="0x800462" size="2" description="DMA1 Software Transfer Request register"/>
+		<symbol name="DM2SRI" address="0x800464" size="2" description="DMA2 Software Transfer Request register"/>
+		<symbol name="DM3SRI" address="0x800466" size="2" description="DMA3 Software Transfer Request register"/>
+		<symbol name="DM4SRI" address="0x800468" size="2" description="DMA4 Software Transfer Request register"/>
+		<symbol name="DM5SRI" address="0x800470" size="2" description="DMA5 Software Transfer Request register"/>
+		<symbol name="DM6SRI" address="0x800472" size="2" description="DMA6 Software Transfer Request register"/>
+		<symbol name="DM7SRI" address="0x800474" size="2" description="DMA7 Software Transfer Request register"/>
+		<symbol name="DM8SRI" address="0x800476" size="2" description="DMA8 Software Transfer Request register"/>
+		<symbol name="DM9SRI" address="0x800478" size="2" description="DMA9 Software Transfer Request register"/>
+		<symbol name="P0DATA" address="0x800700" size="1" description="PORT0 Data register"/>
+		<symbol name="P1DATA" address="0x800701" size="1" description="PORT1 Data register"/>
+		<symbol name="P2DATA" address="0x800702" size="1" description="PORT2 Data register"/>
+		<symbol name="P3DATA" address="0x800703" size="1" description="PORT3 Data register"/>
+		<symbol name="P4DATA" address="0x800704" size="1" description="PORT4 Data register"/>
+		<symbol name="P6DATA" address="0x800706" size="1" description="PORT6 Data register"/>
+		<symbol name="P7DATA" address="0x800707" size="1" description="PORT7 Data register"/>
+		<symbol name="P8DATA" address="0x800708" size="1" description="PORT8 Data register"/>
+		<symbol name="P9DATA" address="0x800709" size="1" description="PORT9 Data register"/>
+		<symbol name="P10DATA" address="0x80070A" size="1" description="PORT10 Data register"/>
+		<symbol name="P11DATA" address="0x80070B" size="1" description="PORT11 Data register"/>
+		<symbol name="P12DATA" address="0x80070C" size="1" description="PORT12 Data register"/>
+		<symbol name="P13DATA" address="0x80070D" size="1" description="PORT13 Data register"/>
+		<symbol name="P15DATA" address="0x80070F" size="1" description="PORT15 Data register"/>
+		<symbol name="P17DATA" address="0x800711" size="1" description="PORT17 Data register"/>
+		<symbol name="P22DATA" address="0x800716" size="1" description="PORT22 Data register"/>
+		<symbol name="P0DIR" address="0x800720" size="1" description="PORT0 Direction register"/>
+		<symbol name="P1DIR" address="0x800721" size="1" description="PORT1 Direction register"/>
+		<symbol name="P2DIR" address="0x800722" size="1" description="PORT2 Direction register"/>
+		<symbol name="P3DIR" address="0x800723" size="1" description="PORT3 Direction register"/>
+		<symbol name="P4DIR" address="0x800724" size="1" description="PORT4 Direction register"/>
+		<symbol name="P6DIR" address="0x800726" size="1" description="PORT6 Direction register"/>
+		<symbol name="P7DIR" address="0x800727" size="1" description="PORT7 Direction register"/>
+		<symbol name="P8DIR" address="0x800728" size="1" description="PORT8 Direction register"/>
+		<symbol name="P9DIR" address="0x800729" size="1" description="PORT9 Direction register"/>
+		<symbol name="P10DIR" address="0x80072A" size="1" description="PORT10 Direction register"/>
+		<symbol name="P11DIR" address="0x80072B" size="1" description="PORT11 Direction register"/>
+		<symbol name="P12DIR" address="0x80072C" size="1" description="PORT12 Direction register"/>
+		<symbol name="P13DIR" address="0x80072D" size="1" description="PORT13 Direction register"/>
+		<symbol name="P15DIR" address="0x80072F" size="1" description="PORT15 Direction register"/>
+		<symbol name="P17DIR" address="0x800731" size="1" description="PORT17 Direction register"/>
+		<symbol name="P22DIR" address="0x800736" size="1" description="PORT22 Direction register"/>
+		<symbol name="PICNT" address="0x800745" size="1" description="PORT Input Special Function Control register"/>
+		<symbol name="PIEN" address="0x800745"/>
+		<symbol name="P7MOD" address="0x800747" size="1" description="PORT7 Mode register"/>
+		<symbol name="P8MOD" address="0x800748" size="1" description="PORT8 Mode register"/>
+		<symbol name="P9MOD" address="0x800749" size="1" description="PORT9 Mode register"/>
+		<symbol name="P10MOD" address="0x80074A" size="1" description="PORT10 Mode register"/>
+		<symbol name="P11MOD" address="0x80074B" size="1" description="PORT11 Mode register"/>
+		<symbol name="P12MOD" address="0x80074C" size="1" description="PORT12 Mode register"/>
+		<symbol name="P13MOD" address="0x80074D" size="1" description="PORT13 Mode register"/>
+		<symbol name="P15MOD" address="0x80074F" size="1" description="PORT15 Mode register"/>
+		<symbol name="P17MOD" address="0x800751" size="1" description="PORT17 Mode register"/>
+		<symbol name="P22MOD" address="0x800756" size="1" description="PORT22 Mode register"/>
+		<symbol name="PG01LEV" address="0x800760" size="1" description="PORT Input Level Control register (group 0, 1)"/>
+		<symbol name="PG3LEV" address="0x800761" size="1" description="PORT Input Level Control register (group 3)"/>
+		<symbol name="PG45LEV" address="0x800762" size="1" description="PORT Input Level Control register (group 4, 5)"/>
+		<symbol name="PG67LEV" address="0x800763" size="1" description="PORT Input Level Control register (group 6, 7)"/>
+		<symbol name="PG8LEV" address="0x800764" size="1" description="PORT Input Level Control register (group 8)"/>
+		<symbol name="P7SMOD" address="0x800767" size="1" description="PORT7 Peripheral Function Select register"/>
+		<symbol name="WRRDIS" address="0x80077B" size="1" description="RTD Write Function Disable register"/>
+		<symbol name="BUSMODC" address="0x80077F" size="1" description="Bus Mode Control register"/>
+		<symbol name="CLKCR" address="0x800786" size="1" description="Clock Control register (CLKCR)"/>
+		<symbol name="FMOD" address="0x8007E0" size="1" description="Flash Mode register"/>
+		<symbol name="FSTAT" address="0x8007E1" size="1" description="Flash Status register"/>
+		<symbol name="FCNT1" address="0x8007E2" size="1" description="Flash Control register1"/>
+		<symbol name="FCNT2" address="0x8007E3" size="1" description="Flash Control register2"/>
+		<symbol name="FCNT3" address="0x8007E4" size="1" description="Flash Control register3"/>
+		<symbol name="FCNT4" address="0x8007E5" size="1" description="Flash Control register4"/>
+		<symbol name="FELBANK0" address="0x8007E8" size="2" description="Flash Emulation L BANK register0"/>
+		<symbol name="FELBANK1" address="0x8007EA" size="2" description="Flash Emulation L BANK register1"/>
+		<symbol name="FESBANK0" address="0x8007F0" size="2" description="Flash Emulation S BANK register0"/>
+		<symbol name="FESBANK1" address="0x8007F2" size="2" description="Flash Emulation S BANK register1"/>
+		<symbol name="TML1CT" address="0x800FE0" size="4" description="TML1 Counter"/>
+		<symbol name="TML1CR" address="0x800FEB" size="1" description="TML1 Control register"/>
+		<symbol name="TML1MR3" address="0x800FF0" size="4" description="TML1 Measurement3 register"/>
+		<symbol name="TML1MR2" address="0x800FF4" size="4" description="TML1 Measurement2 register"/>
+		<symbol name="TML1MR1" address="0x800FF8" size="4" description="TML1 Measurement1 register"/>
+		<symbol name="TML1MR0" address="0x800FFC" size="4" description="TML1 Measurement0 register"/>
+		<symbol name="CAN0CNT" address="0x801000" size="2" description="CAN0 Control register"/>
+		<symbol name="CAN0STAT" address="0x801002" size="2" description="CAN0 Status register"/>
+		<symbol name="CAN0EXTID" address="0x801004" size="2" description="CAN0 Extended ID register"/>
+		<symbol name="CAN0CONF" address="0x801006" size="2" description="CAN0 Configuration register"/>
+		<symbol name="CAN0TSTMP" address="0x801008" size="2" description="CAN0 Time Stamp Count register"/>
+		<symbol name="CAN0REC" address="0x80100A" size="1" description="CAN0 Receive Error Count register"/>
+		<symbol name="CAN0TEC" address="0x80100B" size="1" description="CAN0 Transmit Error Count register"/>
+		<symbol name="CAN0SLIST" address="0x80100C" size="2" description="CAN0 Slot Interrupt Request Status register"/>
+		<symbol name="CAN0SLIMK" address="0x801010" size="2" description="CAN0 Slot Interrupt Request Mask register"/>
+		<symbol name="CAN0ERIST" address="0x801014" size="1" description="CAN0 Error Interrupt Request Status register"/>
+		<symbol name="CAN0ERIMK" address="0x801015" size="1" description="CAN0 Error Interrupt Request Mask register"/>
+		<symbol name="CAN0BRP" address="0x801016" size="1" description="CAN0 Baud Rate Prescaler"/>
+		<symbol name="CAN0EF" address="0x801017" size="1" description="CAN0 Error Factor register"/>
+		<symbol name="CAN0MOD" address="0x801018" size="1" description="CAN0 Mode register"/>
+		<symbol name="CAN0DMARQ" address="0x801019" size="1" description="CAN0 DMA Transfer Request Source Select register"/>
+		<symbol name="C0GMSKS0" address="0x801028" size="1" description="CAN0 Global Mask register Standard ID0"/>
+		<symbol name="C0GMSKS1" address="0x801029" size="1" description="CAN0 Global Mask register Standard ID1"/>
+		<symbol name="C0GMSKE0" address="0x80102A" size="1" description="CAN0 Global Mask register Extended ID0"/>
+		<symbol name="C0GMSKE1" address="0x80102B" size="1" description="CAN0 Global Mask register Extended ID1"/>
+		<symbol name="C0GMSKE2" address="0x80102C" size="1" description="CAN0 Global Mask register Extended ID2"/>
+		<symbol name="C0LMSKAS0" address="0x801030" size="1" description="CAN0 Local Mask register A Standard ID0"/>
+		<symbol name="C0LMSKAS1" address="0x801031" size="1" description="CAN0 Local Mask register A Standard ID1"/>
+		<symbol name="C0LMSKAE0" address="0x801032" size="1" description="CAN0 Local Mask register A Extended ID0"/>
+		<symbol name="C0LMSKAE1" address="0x801033" size="1" description="CAN0 Local Mask register A Extended ID1"/>
+		<symbol name="C0LMSKAE2" address="0x801034" size="1" description="CAN0 Local Mask register A Extended ID2"/>
+		<symbol name="C0LMSKBS0" address="0x801038" size="1" description="CAN0 Local Mask register B Standard ID0"/>
+		<symbol name="C0LMSKBS1" address="0x801039" size="1" description="CAN0 Local Mask register B Standard ID1"/>
+		<symbol name="C0LMSKBE0" address="0x80103A" size="1" description="CAN0 Local Mask register B Extended ID0"/>
+		<symbol name="C0LMSKBE1" address="0x80103B" size="1" description="CAN0 Local Mask register B Extended ID1"/>
+		<symbol name="C0LMSKBE2" address="0x80103C" size="1" description="CAN0 Local Mask register B Extended ID2"/>
+		<symbol name="CAN0SSMODE" address="0x801040" size="2" description="CAN0 Single-Shot Mode register"/>
+		<symbol name="CAN0SSIST" address="0x801044" size="2" description="CAN0 Single-Shot Interrupt Request Status register"/>
+		<symbol name="CAN0SSIMK" address="0x801048" size="2" description="CAN0 Single-Shot Interrupt Request Mask register"/>
+		<symbol name="C0MSL0CNT" address="0x801050" size="1" description="CAN0 Message Slot0 Control register"/>
+		<symbol name="C0MSL1CNT" address="0x801051" size="1" description="CAN0 Message Slot1 Control register"/>
+		<symbol name="C0MSL2CNT" address="0x801052" size="1" description="CAN0 Message Slot2 Control register"/>
+		<symbol name="C0MSL3CNT" address="0x801053" size="1" description="CAN0 Message Slot3 Control register"/>
+		<symbol name="C0MSL4CNT" address="0x801054" size="1" description="CAN0 Message Slot4 Control register"/>
+		<symbol name="C0MSL5CNT" address="0x801055" size="1" description="CAN0 Message Slot5 Control register"/>
+		<symbol name="C0MSL6CNT" address="0x801056" size="1" description="CAN0 Message Slot6 Control register"/>
+		<symbol name="C0MSL7CNT" address="0x801057" size="1" description="CAN0 Message Slot7 Control register"/>
+		<symbol name="C0MSL8CNT" address="0x801058" size="1" description="CAN0 Message Slot8 Control register"/>
+		<symbol name="C0MSL9CNT" address="0x801059" size="1" description="CAN0 Message Slot9 Control register"/>
+		<symbol name="C0MSL10CNT" address="0x80105A" size="1" description="CAN0 Message Slot10 Control register"/>
+		<symbol name="C0MSL11CNT" address="0x80105B" size="1" description="CAN0 Message Slot11 Control register"/>
+		<symbol name="C0MSL12CNT" address="0x80105C" size="1" description="CAN0 Message Slot12 Control register"/>
+		<symbol name="C0MSL13CNT" address="0x80105D" size="1" description="CAN0 Message Slot13 Control register"/>
+		<symbol name="C0MSL14CNT" address="0x80105E" size="1" description="CAN0 Message Slot14 Control register"/>
+		<symbol name="C0MSL15CNT" address="0x80105F" size="1" description="CAN0 Message Slot15 Control register"/>
+		<symbol name="C0MSL0SID0" address="0x801100" size="1" description="CAN0 Message Slot0 Standard ID0 register"/>
+		<symbol name="C0MSL0SID1" address="0x801101" size="1" description="CAN0 Message Slot0 Standard ID1 register"/>
+		<symbol name="C0MSL0EID0" address="0x801102" size="1" description="CAN0 Message Slot0 Extended ID0 register"/>
+		<symbol name="C0MSL0EID1" address="0x801103" size="1" description="CAN0 Message Slot0 Extended ID1 register"/>
+		<symbol name="C0MSL0EID2" address="0x801104" size="1" description="CAN0 Message Slot0 Extended ID2 register"/>
+		<symbol name="C0MSL0DLC" address="0x801105" size="1" description="CAN0 Message Slot0 Data Length register"/>
+		<symbol name="C0MSL0DT0" address="0x801106" size="1" description="CAN0 Message Slot0 Data0 register"/>
+		<symbol name="C0MSL0DT1" address="0x801107" size="1" description="CAN0 Message Slot0 Data1 register"/>
+		<symbol name="C0MSL0DT2" address="0x801108" size="1" description="CAN0 Message Slot0 Data2 register"/>
+		<symbol name="C0MSL0DT3" address="0x801109" size="1" description="CAN0 Message Slot0 Data3 register"/>
+		<symbol name="C0MSL0DT4" address="0x80110A" size="1" description="CAN0 Message Slot0 Data4 register"/>
+		<symbol name="C0MSL0DT5" address="0x80110B" size="1" description="CAN0 Message Slot0 Data5 register"/>
+		<symbol name="C0MSL0DT6" address="0x80110C" size="1" description="CAN0 Message Slot0 Data6 register"/>
+		<symbol name="C0MSL0DT7" address="0x80110D" size="1" description="CAN0 Message Slot0 Data7 register"/>
+		<symbol name="C0MSL0TSP" address="0x80110E" size="2" description="CAN0 Message Slot0 Time Stamp register"/>
+		<symbol name="C0MSL1SID0" address="0x801110" size="1" description="CAN0 Message Slot1 Standard ID0 register"/>
+		<symbol name="C0MSL1SID1" address="0x801111" size="1" description="CAN0 Message Slot1 Standard ID1 register"/>
+		<symbol name="C0MSL1EID0" address="0x801112" size="1" description="CAN0 Message Slot1 Extended ID0 register"/>
+		<symbol name="C0MSL1EID1" address="0x801113" size="1" description="CAN0 Message Slot1 Extended ID1 register"/>
+		<symbol name="C0MSL1EID2" address="0x801114" size="1" description="CAN0 Message Slot1 Extended ID2 register"/>
+		<symbol name="C0MSL1DLC" address="0x801115" size="1" description="CAN0 Message Slot1 Data Length register"/>
+		<symbol name="C0MSL1DT0" address="0x801116" size="1" description="CAN0 Message Slot1 Data0 register"/>
+		<symbol name="C0MSL1DT1" address="0x801117" size="1" description="CAN0 Message Slot1 Data1 register"/>
+		<symbol name="C0MSL1DT2" address="0x801118" size="1" description="CAN0 Message Slot1 Data2 register"/>
+		<symbol name="C0MSL1DT3" address="0x801119" size="1" description="CAN0 Message Slot1 Data3 register"/>
+		<symbol name="C0MSL1DT4" address="0x80111A" size="1" description="CAN0 Message Slot1 Data4 register"/>
+		<symbol name="C0MSL1DT5" address="0x80111B" size="1" description="CAN0 Message Slot1 Data5 register"/>
+		<symbol name="C0MSL1DT6" address="0x80111C" size="1" description="CAN0 Message Slot1 Data6 register"/>
+		<symbol name="C0MSL1DT7" address="0x80111D" size="1" description="CAN0 Message Slot1 Data7 register"/>
+		<symbol name="C0MSL1TSP" address="0x80111E" size="2" description="CAN0 Message Slot1 Time Stamp register"/>
+		<symbol name="C0MSL2SID0" address="0x801120" size="1" description="CAN0 Message Slot2 Standard ID0 register"/>
+		<symbol name="C0MSL2SID1" address="0x801121" size="1" description="CAN0 Message Slot2 Standard ID1 register"/>
+		<symbol name="C0MSL2EID0" address="0x801122" size="1" description="CAN0 Message Slot2 Extended ID0 register"/>
+		<symbol name="C0MSL2EID1" address="0x801123" size="1" description="CAN0 Message Slot2 Extended ID1 register"/>
+		<symbol name="C0MSL2EID2" address="0x801124" size="1" description="CAN0 Message Slot2 Extended ID2 register"/>
+		<symbol name="C0MSL2DLC" address="0x801125" size="1" description="CAN0 Message Slot2 Data Length register"/>
+		<symbol name="C0MSL2DT0" address="0x801126" size="1" description="CAN0 Message Slot2 Data0 register"/>
+		<symbol name="C0MSL2DT1" address="0x801127" size="1" description="CAN0 Message Slot2 Data1 register"/>
+		<symbol name="C0MSL2DT2" address="0x801128" size="1" description="CAN0 Message Slot2 Data2 register"/>
+		<symbol name="C0MSL2DT3" address="0x801129" size="1" description="CAN0 Message Slot2 Data3 register"/>
+		<symbol name="C0MSL2DT4" address="0x80112A" size="1" description="CAN0 Message Slot2 Data4 register"/>
+		<symbol name="C0MSL2DT5" address="0x80112B" size="1" description="CAN0 Message Slot2 Data5 register"/>
+		<symbol name="C0MSL2DT6" address="0x80112C" size="1" description="CAN0 Message Slot2 Data6 register"/>
+		<symbol name="C0MSL2DT7" address="0x80112D" size="1" description="CAN0 Message Slot2 Data7 register"/>
+		<symbol name="C0MSL2TSP" address="0x80112E" size="2" description="CAN0 Message Slot2 Time Stamp register"/>
+		<symbol name="C0MSL3SID0" address="0x801130" size="1" description="CAN0 Message Slot3 Standard ID0 register"/>
+		<symbol name="C0MSL3SID1" address="0x801131" size="1" description="CAN0 Message Slot3 Standard ID1 register"/>
+		<symbol name="C0MSL3EID0" address="0x801132" size="1" description="CAN0 Message Slot3 Extended ID0 register"/>
+		<symbol name="C0MSL3EID1" address="0x801133" size="1" description="CAN0 Message Slot3 Extended ID1 register"/>
+		<symbol name="C0MSL3EID2" address="0x801134" size="1" description="CAN0 Message Slot3 Extended ID2 register"/>
+		<symbol name="C0MSL3DLC" address="0x801135" size="1" description="CAN0 Message Slot3 Data Length register"/>
+		<symbol name="C0MSL3DT0" address="0x801136" size="1" description="CAN0 Message Slot3 Data0 register"/>
+		<symbol name="C0MSL3DT1" address="0x801137" size="1" description="CAN0 Message Slot3 Data1 register"/>
+		<symbol name="C0MSL3DT2" address="0x801138" size="1" description="CAN0 Message Slot3 Data2 register"/>
+		<symbol name="C0MSL3DT3" address="0x801139" size="1" description="CAN0 Message Slot3 Data3 register"/>
+		<symbol name="C0MSL3DT4" address="0x80113A" size="1" description="CAN0 Message Slot3 Data4 register"/>
+		<symbol name="C0MSL3DT5" address="0x80113B" size="1" description="CAN0 Message Slot3 Data5 register"/>
+		<symbol name="C0MSL3DT6" address="0x80113C" size="1" description="CAN0 Message Slot3 Data6 register"/>
+		<symbol name="C0MSL3DT7" address="0x80113D" size="1" description="CAN0 Message Slot3 Data7 register"/>
+		<symbol name="C0MSL3TSP" address="0x80113E" size="2" description="CAN0 Message Slot3 Time Stamp register"/>
+		<symbol name="C0MSL4SID0" address="0x801140" size="1" description="CAN0 Message Slot4 Standard ID0 register"/>
+		<symbol name="C0MSL4SID1" address="0x801141" size="1" description="CAN0 Message Slot4 Standard ID1 register"/>
+		<symbol name="C0MSL4EID0" address="0x801142" size="1" description="CAN0 Message Slot4 Extended ID0 register"/>
+		<symbol name="C0MSL4EID1" address="0x801143" size="1" description="CAN0 Message Slot4 Extended ID1 register"/>
+		<symbol name="C0MSL4EID2" address="0x801144" size="1" description="CAN0 Message Slot4 Extended ID2 register"/>
+		<symbol name="C0MSL4DLC" address="0x801145" size="1" description="CAN0 Message Slot4 Data Length register"/>
+		<symbol name="C0MSL4DT0" address="0x801146" size="1" description="CAN0 Message Slot4 Data0 register"/>
+		<symbol name="C0MSL4DT1" address="0x801147" size="1" description="CAN0 Message Slot4 Data1 register"/>
+		<symbol name="C0MSL4DT2" address="0x801148" size="1" description="CAN0 Message Slot4 Data2 register"/>
+		<symbol name="C0MSL4DT3" address="0x801149" size="1" description="CAN0 Message Slot4 Data3 register"/>
+		<symbol name="C0MSL4DT4" address="0x80114A" size="1" description="CAN0 Message Slot4 Data4 register"/>
+		<symbol name="C0MSL4DT5" address="0x80114B" size="1" description="CAN0 Message Slot4 Data5 register"/>
+		<symbol name="C0MSL4DT6" address="0x80114C" size="1" description="CAN0 Message Slot4 Data6 register"/>
+		<symbol name="C0MSL4DT7" address="0x80114D" size="1" description="CAN0 Message Slot4 Data7 register"/>
+		<symbol name="C0MSL4TSP" address="0x80114E" size="2" description="CAN0 Message Slot4 Time Stamp register"/>
+		<symbol name="C0MSL5SID0" address="0x801150" size="1" description="CAN0 Message Slot5 Standard ID0 register"/>
+		<symbol name="C0MSL5SID1" address="0x801151" size="1" description="CAN0 Message Slot5 Standard ID1 register"/>
+		<symbol name="C0MSL5EID0" address="0x801152" size="1" description="CAN0 Message Slot5 Extended ID0 register"/>
+		<symbol name="C0MSL5EID1" address="0x801153" size="1" description="CAN0 Message Slot5 Extended ID1 register"/>
+		<symbol name="C0MSL5EID2" address="0x801154" size="1" description="CAN0 Message Slot5 Extended ID2 register"/>
+		<symbol name="C0MSL5DLC" address="0x801155" size="1" description="CAN0 Message Slot5 Data Length register"/>
+		<symbol name="C0MSL5DT0" address="0x801156" size="1" description="CAN0 Message Slot5 Data0 register"/>
+		<symbol name="C0MSL5DT1" address="0x801157" size="1" description="CAN0 Message Slot5 Data1 register"/>
+		<symbol name="C0MSL5DT2" address="0x801158" size="1" description="CAN0 Message Slot5 Data2 register"/>
+		<symbol name="C0MSL5DT3" address="0x801159" size="1" description="CAN0 Message Slot5 Data3 register"/>
+		<symbol name="C0MSL5DT4" address="0x80115A" size="1" description="CAN0 Message Slot5 Data4 register"/>
+		<symbol name="C0MSL5DT5" address="0x80115B" size="1" description="CAN0 Message Slot5 Data5 register"/>
+		<symbol name="C0MSL5DT6" address="0x80115C" size="1" description="CAN0 Message Slot5 Data6 register"/>
+		<symbol name="C0MSL5DT7" address="0x80115D" size="1" description="CAN0 Message Slot5 Data7 register"/>
+		<symbol name="C0MSL5TSP" address="0x80115E" size="2" description="CAN0 Message Slot5 Time Stamp register"/>
+		<symbol name="C0MSL6SID0" address="0x801160" size="1" description="CAN0 Message Slot6 Standard ID0 register"/>
+		<symbol name="C0MSL6SID1" address="0x801161" size="1" description="CAN0 Message Slot6 Standard ID1 register"/>
+		<symbol name="C0MSL6EID0" address="0x801162" size="1" description="CAN0 Message Slot6 Extended ID0 register"/>
+		<symbol name="C0MSL6EID1" address="0x801163" size="1" description="CAN0 Message Slot6 Extended ID1 register"/>
+		<symbol name="C0MSL6EID2" address="0x801164" size="1" description="CAN0 Message Slot6 Extended ID2 register"/>
+		<symbol name="C0MSL6DLC" address="0x801165" size="1" description="CAN0 Message Slot6 Data Length register"/>
+		<symbol name="C0MSL6DT0" address="0x801166" size="1" description="CAN0 Message Slot6 Data0 register"/>
+		<symbol name="C0MSL6DT1" address="0x801167" size="1" description="CAN0 Message Slot6 Data1 register"/>
+		<symbol name="C0MSL6DT2" address="0x801168" size="1" description="CAN0 Message Slot6 Data2 register"/>
+		<symbol name="C0MSL6DT3" address="0x801169" size="1" description="CAN0 Message Slot6 Data3 register"/>
+		<symbol name="C0MSL6DT4" address="0x80116A" size="1" description="CAN0 Message Slot6 Data4 register"/>
+		<symbol name="C0MSL6DT5" address="0x80116B" size="1" description="CAN0 Message Slot6 Data5 register"/>
+		<symbol name="C0MSL6DT6" address="0x80116C" size="1" description="CAN0 Message Slot6 Data6 register"/>
+		<symbol name="C0MSL6DT7" address="0x80116D" size="1" description="CAN0 Message Slot6 Data7 register"/>
+		<symbol name="C0MSL6TSP" address="0x80116E" size="2" description="CAN0 Message Slot6 Time Stamp register"/>
+		<symbol name="C0MSL7SID0" address="0x801170" size="1" description="CAN0 Message Slot7 Standard ID0 register"/>
+		<symbol name="C0MSL7SID1" address="0x801171" size="1" description="CAN0 Message Slot7 Standard ID1 register"/>
+		<symbol name="C0MSL7EID0" address="0x801172" size="1" description="CAN0 Message Slot7 Extended ID0 register"/>
+		<symbol name="C0MSL7EID1" address="0x801173" size="1" description="CAN0 Message Slot7 Extended ID1 register"/>
+		<symbol name="C0MSL7EID2" address="0x801174" size="1" description="CAN0 Message Slot7 Extended ID2 register"/>
+		<symbol name="C0MSL7DLC" address="0x801175" size="1" description="CAN0 Message Slot7 Data Length register"/>
+		<symbol name="C0MSL7DT0" address="0x801176" size="1" description="CAN0 Message Slot7 Data0 register"/>
+		<symbol name="C0MSL7DT1" address="0x801177" size="1" description="CAN0 Message Slot7 Data1 register"/>
+		<symbol name="C0MSL7DT2" address="0x801178" size="1" description="CAN0 Message Slot7 Data2 register"/>
+		<symbol name="C0MSL7DT3" address="0x801179" size="1" description="CAN0 Message Slot7 Data3 register"/>
+		<symbol name="C0MSL7DT4" address="0x80117A" size="1" description="CAN0 Message Slot7 Data4 register"/>
+		<symbol name="C0MSL7DT5" address="0x80117B" size="1" description="CAN0 Message Slot7 Data5 register"/>
+		<symbol name="C0MSL7DT6" address="0x80117C" size="1" description="CAN0 Message Slot7 Data6 register"/>
+		<symbol name="C0MSL7DT7" address="0x80117D" size="1" description="CAN0 Message Slot7 Data7 register"/>
+		<symbol name="C0MSL7TSP" address="0x80117E" size="2" description="CAN0 Message Slot7 Time Stamp register"/>
+		<symbol name="C0MSL8SID0" address="0x801180" size="1" description="CAN0 Message Slot8 Standard ID0 register"/>
+		<symbol name="C0MSL8SID1" address="0x801181" size="1" description="CAN0 Message Slot8 Standard ID1 register"/>
+		<symbol name="C0MSL8EID0" address="0x801182" size="1" description="CAN0 Message Slot8 Extended ID0 register"/>
+		<symbol name="C0MSL8EID1" address="0x801183" size="1" description="CAN0 Message Slot8 Extended ID1 register"/>
+		<symbol name="C0MSL8EID2" address="0x801184" size="1" description="CAN0 Message Slot8 Extended ID2 register"/>
+		<symbol name="C0MSL8DLC" address="0x801185" size="1" description="CAN0 Message Slot8 Data Length register"/>
+		<symbol name="C0MSL8DT0" address="0x801186" size="1" description="CAN0 Message Slot8 Data0 register"/>
+		<symbol name="C0MSL8DT1" address="0x801187" size="1" description="CAN0 Message Slot8 Data1 register"/>
+		<symbol name="C0MSL8DT2" address="0x801188" size="1" description="CAN0 Message Slot8 Data2 register"/>
+		<symbol name="C0MSL8DT3" address="0x801189" size="1" description="CAN0 Message Slot8 Data3 register"/>
+		<symbol name="C0MSL8DT4" address="0x80118A" size="1" description="CAN0 Message Slot8 Data4 register"/>
+		<symbol name="C0MSL8DT5" address="0x80118B" size="1" description="CAN0 Message Slot8 Data5 register"/>
+		<symbol name="C0MSL8DT6" address="0x80118C" size="1" description="CAN0 Message Slot8 Data6 register"/>
+		<symbol name="C0MSL8DT7" address="0x80118D" size="1" description="CAN0 Message Slot8 Data7 register"/>
+		<symbol name="C0MSL8TSP" address="0x80118E" size="2" description="CAN0 Message Slot8 Time Stamp register"/>
+		<symbol name="C0MSL9SID0" address="0x801190" size="1" description="CAN0 Message Slot9 Standard ID0 register"/>
+		<symbol name="C0MSL9SID1" address="0x801191" size="1" description="CAN0 Message Slot9 Standard ID1 register"/>
+		<symbol name="C0MSL9EID0" address="0x801192" size="1" description="CAN0 Message Slot9 Extended ID0 register"/>
+		<symbol name="C0MSL9EID1" address="0x801193" size="1" description="CAN0 Message Slot9 Extended ID1 register"/>
+		<symbol name="C0MSL9EID2" address="0x801194" size="1" description="CAN0 Message Slot9 Extended ID2 register"/>
+		<symbol name="C0MSL9DLC" address="0x801195" size="1" description="CAN0 Message Slot9 Data Length register"/>
+		<symbol name="C0MSL9DT0" address="0x801196" size="1" description="CAN0 Message Slot9 Data0 register"/>
+		<symbol name="C0MSL9DT1" address="0x801197" size="1" description="CAN0 Message Slot9 Data1 register"/>
+		<symbol name="C0MSL9DT2" address="0x801198" size="1" description="CAN0 Message Slot9 Data2 register"/>
+		<symbol name="C0MSL9DT3" address="0x801199" size="1" description="CAN0 Message Slot9 Data3 register"/>
+		<symbol name="C0MSL9DT4" address="0x80119A" size="1" description="CAN0 Message Slot9 Data4 register"/>
+		<symbol name="C0MSL9DT5" address="0x80119B" size="1" description="CAN0 Message Slot9 Data5 register"/>
+		<symbol name="C0MSL9DT6" address="0x80119C" size="1" description="CAN0 Message Slot9 Data6 register"/>
+		<symbol name="C0MSL9DT7" address="0x80119D" size="1" description="CAN0 Message Slot9 Data7 register"/>
+		<symbol name="C0MSL9TSP" address="0x80119E" size="2" description="CAN0 Message Slot9 Time Stamp register"/>
+		<symbol name="C0MSL10SID0" address="0x8011A0" size="1" description="CAN0 Message Slot10 Standard ID0 register"/>
+		<symbol name="C0MSL10SID1" address="0x8011A1" size="1" description="CAN0 Message Slot10 Standard ID1 register"/>
+		<symbol name="C0MSL10EID0" address="0x8011A2" size="1" description="CAN0 Message Slot10 Extended ID0 register"/>
+		<symbol name="C0MSL10EID1" address="0x8011A3" size="1" description="CAN0 Message Slot10 Extended ID1 register"/>
+		<symbol name="C0MSL10EID2" address="0x8011A4" size="1" description="CAN0 Message Slot10 Extended ID2 register"/>
+		<symbol name="C0MSL10DLC" address="0x8011A5" size="1" description="CAN0 Message Slot10 Data Length register"/>
+		<symbol name="C0MSL10DT0" address="0x8011A6" size="1" description="CAN0 Message Slot10 Data0 register"/>
+		<symbol name="C0MSL10DT1" address="0x8011A7" size="1" description="CAN0 Message Slot10 Data1 register"/>
+		<symbol name="C0MSL10DT2" address="0x8011A8" size="1" description="CAN0 Message Slot10 Data2 register"/>
+		<symbol name="C0MSL10DT3" address="0x8011A9" size="1" description="CAN0 Message Slot10 Data3 register"/>
+		<symbol name="C0MSL10DT4" address="0x8011AA" size="1" description="CAN0 Message Slot10 Data4 register"/>
+		<symbol name="C0MSL10DT5" address="0x8011AB" size="1" description="CAN0 Message Slot10 Data5 register"/>
+		<symbol name="C0MSL10DT6" address="0x8011AC" size="1" description="CAN0 Message Slot10 Data6 register"/>
+		<symbol name="C0MSL10DT7" address="0x8011AD" size="1" description="CAN0 Message Slot10 Data7 register"/>
+		<symbol name="C0MSL10TSP" address="0x8011AE" size="2" description="CAN0 Message Slot10 Time Stamp register"/>
+		<symbol name="C0MSL11SID0" address="0x8011B0" size="1" description="CAN0 Message Slot11 Standard ID0 register"/>
+		<symbol name="C0MSL11SID1" address="0x8011B1" size="1" description="CAN0 Message Slot11 Standard ID1 register"/>
+		<symbol name="C0MSL11EID0" address="0x8011B2" size="1" description="CAN0 Message Slot11 Extended ID0 register"/>
+		<symbol name="C0MSL11EID1" address="0x8011B3" size="1" description="CAN0 Message Slot11 Extended ID1 register"/>
+		<symbol name="C0MSL11EID2" address="0x8011B4" size="1" description="CAN0 Message Slot11 Extended ID2 register"/>
+		<symbol name="C0MSL11DLC" address="0x8011B5" size="1" description="CAN0 Message Slot11 Data Length register"/>
+		<symbol name="C0MSL11DT0" address="0x8011B6" size="1" description="CAN0 Message Slot11 Data0 register"/>
+		<symbol name="C0MSL11DT1" address="0x8011B7" size="1" description="CAN0 Message Slot11 Data1 register"/>
+		<symbol name="C0MSL11DT2" address="0x8011B8" size="1" description="CAN0 Message Slot11 Data2 register"/>
+		<symbol name="C0MSL11DT3" address="0x8011B9" size="1" description="CAN0 Message Slot11 Data3 register"/>
+		<symbol name="C0MSL11DT4" address="0x8011BA" size="1" description="CAN0 Message Slot11 Data4 register"/>
+		<symbol name="C0MSL11DT5" address="0x8011BB" size="1" description="CAN0 Message Slot11 Data5 register"/>
+		<symbol name="C0MSL11DT6" address="0x8011BC" size="1" description="CAN0 Message Slot11 Data6 register"/>
+		<symbol name="C0MSL11DT7" address="0x8011BD" size="1" description="CAN0 Message Slot11 Data7 register"/>
+		<symbol name="C0MSL11TSP" address="0x8011BE" size="2" description="CAN0 Message Slot11 Time Stamp register"/>
+		<symbol name="C0MSL12SID0" address="0x8011C0" size="1" description="CAN0 Message Slot12 Standard ID0 register"/>
+		<symbol name="C0MSL12SID1" address="0x8011C1" size="1" description="CAN0 Message Slot12 Standard ID1 register"/>
+		<symbol name="C0MSL12EID0" address="0x8011C2" size="1" description="CAN0 Message Slot12 Extended ID0 register"/>
+		<symbol name="C0MSL12EID1" address="0x8011C3" size="1" description="CAN0 Message Slot12 Extended ID1 register"/>
+		<symbol name="C0MSL12EID2" address="0x8011C4" size="1" description="CAN0 Message Slot12 Extended ID2 register"/>
+		<symbol name="C0MSL12DLC" address="0x8011C5" size="1" description="CAN0 Message Slot12 Data Length register"/>
+		<symbol name="C0MSL12DT0" address="0x8011C6" size="1" description="CAN0 Message Slot12 Data0 register"/>
+		<symbol name="C0MSL12DT1" address="0x8011C7" size="1" description="CAN0 Message Slot12 Data1 register"/>
+		<symbol name="C0MSL12DT2" address="0x8011C8" size="1" description="CAN0 Message Slot12 Data2 register"/>
+		<symbol name="C0MSL12DT3" address="0x8011C9" size="1" description="CAN0 Message Slot12 Data3 register"/>
+		<symbol name="C0MSL12DT4" address="0x8011CA" size="1" description="CAN0 Message Slot12 Data4 register"/>
+		<symbol name="C0MSL12DT5" address="0x8011CB" size="1" description="CAN0 Message Slot12 Data5 register"/>
+		<symbol name="C0MSL12DT6" address="0x8011CC" size="1" description="CAN0 Message Slot12 Data6 register"/>
+		<symbol name="C0MSL12DT7" address="0x8011CD" size="1" description="CAN0 Message Slot12 Data7 register"/>
+		<symbol name="C0MSL12TSP" address="0x8011CE" size="2" description="CAN0 Message Slot12 Time Stamp register"/>
+		<symbol name="C0MSL13SID0" address="0x8011D0" size="1" description="CAN0 Message Slot13 Standard ID0 register"/>
+		<symbol name="C0MSL13SID1" address="0x8011D1" size="1" description="CAN0 Message Slot13 Standard ID1 register"/>
+		<symbol name="C0MSL13EID0" address="0x8011D2" size="1" description="CAN0 Message Slot13 Extended ID0 register"/>
+		<symbol name="C0MSL13EID1" address="0x8011D3" size="1" description="CAN0 Message Slot13 Extended ID1 register"/>
+		<symbol name="C0MSL13EID2" address="0x8011D4" size="1" description="CAN0 Message Slot13 Extended ID2 register"/>
+		<symbol name="C0MSL13DLC" address="0x8011D5" size="1" description="CAN0 Message Slot13 Data Length register"/>
+		<symbol name="C0MSL13DT0" address="0x8011D6" size="1" description="CAN0 Message Slot13 Data0 register"/>
+		<symbol name="C0MSL13DT1" address="0x8011D7" size="1" description="CAN0 Message Slot13 Data1 register"/>
+		<symbol name="C0MSL13DT2" address="0x8011D8" size="1" description="CAN0 Message Slot13 Data2 register"/>
+		<symbol name="C0MSL13DT3" address="0x8011D9" size="1" description="CAN0 Message Slot13 Data3 register"/>
+		<symbol name="C0MSL13DT4" address="0x8011DA" size="1" description="CAN0 Message Slot13 Data4 register"/>
+		<symbol name="C0MSL13DT5" address="0x8011DB" size="1" description="CAN0 Message Slot13 Data5 register"/>
+		<symbol name="C0MSL13DT6" address="0x8011DC" size="1" description="CAN0 Message Slot13 Data6 register"/>
+		<symbol name="C0MSL13DT7" address="0x8011DD" size="1" description="CAN0 Message Slot13 Data7 register"/>
+		<symbol name="C0MSL13TSP" address="0x8011DE" size="2" description="CAN0 Message Slot13 Time Stamp register"/>
+		<symbol name="C0MSL14SID0" address="0x8011E0" size="1" description="CAN0 Message Slot14 Standard ID0 register"/>
+		<symbol name="C0MSL14SID1" address="0x8011E1" size="1" description="CAN0 Message Slot14 Standard ID1 register"/>
+		<symbol name="C0MSL14EID0" address="0x8011E2" size="1" description="CAN0 Message Slot14 Extended ID0 register"/>
+		<symbol name="C0MSL14EID1" address="0x8011E3" size="1" description="CAN0 Message Slot14 Extended ID1 register"/>
+		<symbol name="C0MSL14EID2" address="0x8011E4" size="1" description="CAN0 Message Slot14 Extended ID2 register"/>
+		<symbol name="C0MSL14DLC" address="0x8011E5" size="1" description="CAN0 Message Slot14 Data Length register"/>
+		<symbol name="C0MSL14DT0" address="0x8011E6" size="1" description="CAN0 Message Slot14 Data0 register"/>
+		<symbol name="C0MSL14DT1" address="0x8011E7" size="1" description="CAN0 Message Slot14 Data1 register"/>
+		<symbol name="C0MSL14DT2" address="0x8011E8" size="1" description="CAN0 Message Slot14 Data2 register"/>
+		<symbol name="C0MSL14DT3" address="0x8011E9" size="1" description="CAN0 Message Slot14 Data3 register"/>
+		<symbol name="C0MSL14DT4" address="0x8011EA" size="1" description="CAN0 Message Slot14 Data4 register"/>
+		<symbol name="C0MSL14DT5" address="0x8011EB" size="1" description="CAN0 Message Slot14 Data5 register"/>
+		<symbol name="C0MSL14DT6" address="0x8011EC" size="1" description="CAN0 Message Slot14 Data6 register"/>
+		<symbol name="C0MSL14DT7" address="0x8011ED" size="1" description="CAN0 Message Slot14 Data7 register"/>
+		<symbol name="C0MSL14TSP" address="0x8011EE" size="2" description="CAN0 Message Slot14 Time Stamp register"/>
+		<symbol name="C0MSL15SID0" address="0x8011F0" size="1" description="CAN0 Message Slot15 Standard ID0 register"/>
+		<symbol name="C0MSL15SID1" address="0x8011F1" size="1" description="CAN0 Message Slot15 Standard ID1 register"/>
+		<symbol name="C0MSL15EID0" address="0x8011F2" size="1" description="CAN0 Message Slot15 Extended ID0 register"/>
+		<symbol name="C0MSL15EID1" address="0x8011F3" size="1" description="CAN0 Message Slot15 Extended ID1 register"/>
+		<symbol name="C0MSL15EID2" address="0x8011F4" size="1" description="CAN0 Message Slot15 Extended ID2 register"/>
+		<symbol name="C0MSL15DLC" address="0x8011F5" size="1" description="CAN0 Message Slot15 Data Length register"/>
+		<symbol name="C0MSL15DT0" address="0x8011F6" size="1" description="CAN0 Message Slot15 Data0 register"/>
+		<symbol name="C0MSL15DT1" address="0x8011F7" size="1" description="CAN0 Message Slot15 Data1 register"/>
+		<symbol name="C0MSL15DT2" address="0x8011F8" size="1" description="CAN0 Message Slot15 Data2 register"/>
+		<symbol name="C0MSL15DT3" address="0x8011F9" size="1" description="CAN0 Message Slot15 Data3 register"/>
+		<symbol name="C0MSL15DT4" address="0x8011FA" size="1" description="CAN0 Message Slot15 Data4 register"/>
+		<symbol name="C0MSL15DT5" address="0x8011FB" size="1" description="CAN0 Message Slot15 Data5 register"/>
+		<symbol name="C0MSL15DT6" address="0x8011FC" size="1" description="CAN0 Message Slot15 Data6 register"/>
+		<symbol name="C0MSL15DT7" address="0x8011FD" size="1" description="CAN0 Message Slot15 Data7 register"/>
+		<symbol name="C0MSL15TSP" address="0x8011FE" size="2" description="CAN0 Message Slot15 Time Stamp register"/>
+		<symbol name="CAN1CNT" address="0x801400" size="2" description="CAN1 Control register"/>
+		<symbol name="CAN1STAT" address="0x801402" size="2" description="CAN1 Status register"/>
+		<symbol name="CAN1EXTID" address="0x801404" size="2" description="CAN1 Extended ID register"/>
+		<symbol name="CAN1CONF" address="0x801406" size="2" description="CAN1 Configuration register"/>
+		<symbol name="CAN1TSTMP" address="0x801408" size="2" description="CAN1 Time Stamp Count register"/>
+		<symbol name="CAN1REC" address="0x80140A" size="1" description="CAN1 Receive Error Count register"/>
+		<symbol name="CAN1TEC" address="0x80140B" size="1" description="CAN1 Transmit Error Count register"/>
+		<symbol name="CAN1SLIST" address="0x80140C" size="2" description="CAN1 Slot Interrupt Request Status register"/>
+		<symbol name="CAN1SLIMK" address="0x801410" size="2" description="CAN1 Slot Interrupt Request Mask register"/>
+		<symbol name="CAN1ERIST" address="0x801414" size="1" description="CAN1 Error Interrupt Request Status register"/>
+		<symbol name="CAN1ERIMK" address="0x801415" size="1" description="CAN1 Error Interrupt Request Mask register"/>
+		<symbol name="CAN1BRP" address="0x801416" size="1" description="CAN1 Baud Rate Prescaler"/>
+		<symbol name="CAN1EF" address="0x801417" size="1" description="CAN1 Error Factor register"/>
+		<symbol name="CAN1MOD" address="0x801418" size="1" description="CAN1 Mode register"/>
+		<symbol name="CAN1DMARQ" address="0x801419" size="1" description="CAN1 DMA Transfer Request Source Select register"/>
+		<symbol name="C1GMSKS0" address="0x801428" size="1" description="CAN1 Global Mask register Standard ID0"/>
+		<symbol name="C1GMSKS1" address="0x801429" size="1" description="CAN1 Global Mask register Standard ID1"/>
+		<symbol name="C1GMSKE0" address="0x80142A" size="1" description="CAN1 Global Mask register Extended ID0"/>
+		<symbol name="C1GMSKE1" address="0x80142B" size="1" description="CAN1 Global Mask register Extended ID1"/>
+		<symbol name="C1GMSKE2" address="0x80142C" size="1" description="CAN1 Global Mask register Extended ID2"/>
+		<symbol name="C1LMSKAS0" address="0x801430" size="1" description="CAN1 Local Mask register A Standard ID0"/>
+		<symbol name="C1LMSKAS1" address="0x801431" size="1" description="CAN1 Local Mask register A Standard ID1"/>
+		<symbol name="C1LMSKAE0" address="0x801432" size="1" description="CAN1 Local Mask register A Extended ID0"/>
+		<symbol name="C1LMSKAE1" address="0x801433" size="1" description="CAN1 Local Mask register A Extended ID1"/>
+		<symbol name="C1LMSKAE2" address="0x801434" size="1" description="CAN1 Local Mask register A Extended ID2"/>
+		<symbol name="C1LMSKBS0" address="0x801438" size="1" description="CAN1 Local Mask register B Standard ID0"/>
+		<symbol name="C1LMSKBS1" address="0x801439" size="1" description="CAN1 Local Mask register B Standard ID1"/>
+		<symbol name="C1LMSKBE0" address="0x80143A" size="1" description="CAN1 Local Mask register B Extended ID0"/>
+		<symbol name="C1LMSKBE1" address="0x80143B" size="1" description="CAN1 Local Mask register B Extended ID1"/>
+		<symbol name="C1LMSKBE2" address="0x80143C" size="1" description="CAN1 Local Mask register B Extended ID2"/>
+		<symbol name="CAN1SSMODE" address="0x801440" size="2" description="CAN1 Single-Shot Mode register"/>
+		<symbol name="CAN1SSIST" address="0x801444" size="2" description="CAN1 Single-Shot Interrupt Request Status register"/>
+		<symbol name="CAN1SSIMK" address="0x801448" size="2" description="CAN1 Single-Shot Interrupt Request Mask register"/>
+		<symbol name="C1MSL0CNT" address="0x801450" size="1" description="CAN1 Message Slot0 Control register"/>
+		<symbol name="C1MSL1CNT" address="0x801451" size="1" description="CAN1 Message Slot1 Control register"/>
+		<symbol name="C1MSL2CNT" address="0x801452" size="1" description="CAN1 Message Slot2 Control register"/>
+		<symbol name="C1MSL3CNT" address="0x801453" size="1" description="CAN1 Message Slot3 Control register"/>
+		<symbol name="C1MSL4CNT" address="0x801454" size="1" description="CAN1 Message Slot4 Control register"/>
+		<symbol name="C1MSL5CNT" address="0x801455" size="1" description="CAN1 Message Slot5 Control register"/>
+		<symbol name="C1MSL6CNT" address="0x801456" size="1" description="CAN1 Message Slot6 Control register"/>
+		<symbol name="C1MSL7CNT" address="0x801457" size="1" description="CAN1 Message Slot7 Control register"/>
+		<symbol name="C1MSL8CNT" address="0x801458" size="1" description="CAN1 Message Slot8 Control register"/>
+		<symbol name="C1MSL9CNT" address="0x801459" size="1" description="CAN1 Message Slot9 Control register"/>
+		<symbol name="C1MSL10CNT" address="0x80145A" size="1" description="CAN1 Message Slot10 Control register"/>
+		<symbol name="C1MSL11CNT" address="0x80145B" size="1" description="CAN1 Message Slot11 Control register"/>
+		<symbol name="C1MSL12CNT" address="0x80145C" size="1" description="CAN1 Message Slot12 Control register"/>
+		<symbol name="C1MSL13CNT" address="0x80145D" size="1" description="CAN1 Message Slot13 Control register"/>
+		<symbol name="C1MSL14CNT" address="0x80145E" size="1" description="CAN1 Message Slot14 Control register"/>
+		<symbol name="C1MSL15CNT" address="0x80145F" size="1" description="CAN1 Message Slot15 Control register"/>
+		<symbol name="C1MSL0SID0" address="0x801500" size="1" description="CAN1 Message Slot0 Standard ID0 register"/>
+		<symbol name="C1MSL0SID1" address="0x801501" size="1" description="CAN1 Message Slot0 Standard ID1 register"/>
+		<symbol name="C1MSL0EID0" address="0x801502" size="1" description="CAN1 Message Slot0 Extended ID0 register"/>
+		<symbol name="C1MSL0EID1" address="0x801503" size="1" description="CAN1 Message Slot0 Extended ID1 register"/>
+		<symbol name="C1MSL0EID2" address="0x801504" size="1" description="CAN1 Message Slot0 Extended ID2 register"/>
+		<symbol name="C1MSL0DLC" address="0x801505" size="1" description="CAN1 Message Slot0 Data Length register"/>
+		<symbol name="C1MSL0DT0" address="0x801506" size="1" description="CAN1 Message Slot0 Data0 register"/>
+		<symbol name="C1MSL0DT1" address="0x801507" size="1" description="CAN1 Message Slot0 Data1 register"/>
+		<symbol name="C1MSL0DT2" address="0x801508" size="1" description="CAN1 Message Slot0 Data2 register"/>
+		<symbol name="C1MSL0DT3" address="0x801509" size="1" description="CAN1 Message Slot0 Data3 register"/>
+		<symbol name="C1MSL0DT4" address="0x80150A" size="1" description="CAN1 Message Slot0 Data4 register"/>
+		<symbol name="C1MSL0DT5" address="0x80150B" size="1" description="CAN1 Message Slot0 Data5 register"/>
+		<symbol name="C1MSL0DT6" address="0x80150C" size="1" description="CAN1 Message Slot0 Data6 register"/>
+		<symbol name="C1MSL0DT7" address="0x80150D" size="1" description="CAN1 Message Slot0 Data7 register"/>
+		<symbol name="C1MSL0TSP" address="0x80150E" size="2" description="CAN1 Message Slot0 Time Stamp register"/>
+		<symbol name="C1MSL1SID0" address="0x801510" size="1" description="CAN1 Message Slot1 Standard ID0 register"/>
+		<symbol name="C1MSL1SID1" address="0x801511" size="1" description="CAN1 Message Slot1 Standard ID1 register"/>
+		<symbol name="C1MSL1EID0" address="0x801512" size="1" description="CAN1 Message Slot1 Extended ID0 register"/>
+		<symbol name="C1MSL1EID1" address="0x801513" size="1" description="CAN1 Message Slot1 Extended ID1 register"/>
+		<symbol name="C1MSL1EID2" address="0x801514" size="1" description="CAN1 Message Slot1 Extended ID2 register"/>
+		<symbol name="C1MSL1DLC" address="0x801515" size="1" description="CAN1 Message Slot1 Data Length register"/>
+		<symbol name="C1MSL1DT0" address="0x801516" size="1" description="CAN1 Message Slot1 Data0 register"/>
+		<symbol name="C1MSL1DT1" address="0x801517" size="1" description="CAN1 Message Slot1 Data1 register"/>
+		<symbol name="C1MSL1DT2" address="0x801518" size="1" description="CAN1 Message Slot1 Data2 register"/>
+		<symbol name="C1MSL1DT3" address="0x801519" size="1" description="CAN1 Message Slot1 Data3 register"/>
+		<symbol name="C1MSL1DT4" address="0x80151A" size="1" description="CAN1 Message Slot1 Data4 register"/>
+		<symbol name="C1MSL1DT5" address="0x80151B" size="1" description="CAN1 Message Slot1 Data5 register"/>
+		<symbol name="C1MSL1DT6" address="0x80151C" size="1" description="CAN1 Message Slot1 Data6 register"/>
+		<symbol name="C1MSL1DT7" address="0x80151D" size="1" description="CAN1 Message Slot1 Data7 register"/>
+		<symbol name="C1MSL1TSP" address="0x80151E" size="2" description="CAN1 Message Slot1 Time Stamp register"/>
+		<symbol name="C1MSL2SID0" address="0x801520" size="1" description="CAN1 Message Slot2 Standard ID0 register"/>
+		<symbol name="C1MSL2SID1" address="0x801521" size="1" description="CAN1 Message Slot2 Standard ID1 register"/>
+		<symbol name="C1MSL2EID0" address="0x801522" size="1" description="CAN1 Message Slot2 Extended ID0 register"/>
+		<symbol name="C1MSL2EID1" address="0x801523" size="1" description="CAN1 Message Slot2 Extended ID1 register"/>
+		<symbol name="C1MSL2EID2" address="0x801524" size="1" description="CAN1 Message Slot2 Extended ID2 register"/>
+		<symbol name="C1MSL2DLC" address="0x801525" size="1" description="CAN1 Message Slot2 Data Length register"/>
+		<symbol name="C1MSL2DT0" address="0x801526" size="1" description="CAN1 Message Slot2 Data0 register"/>
+		<symbol name="C1MSL2DT1" address="0x801527" size="1" description="CAN1 Message Slot2 Data1 register"/>
+		<symbol name="C1MSL2DT2" address="0x801528" size="1" description="CAN1 Message Slot2 Data2 register"/>
+		<symbol name="C1MSL2DT3" address="0x801529" size="1" description="CAN1 Message Slot2 Data3 register"/>
+		<symbol name="C1MSL2DT4" address="0x80152A" size="1" description="CAN1 Message Slot2 Data4 register"/>
+		<symbol name="C1MSL2DT5" address="0x80152B" size="1" description="CAN1 Message Slot2 Data5 register"/>
+		<symbol name="C1MSL2DT6" address="0x80152C" size="1" description="CAN1 Message Slot2 Data6 register"/>
+		<symbol name="C1MSL2DT7" address="0x80152D" size="1" description="CAN1 Message Slot2 Data7 register"/>
+		<symbol name="C1MSL2TSP" address="0x80152E" size="2" description="CAN1 Message Slot2 Time Stamp register"/>
+		<symbol name="C1MSL3SID0" address="0x801530" size="1" description="CAN1 Message Slot3 Standard ID0 register"/>
+		<symbol name="C1MSL3SID1" address="0x801531" size="1" description="CAN1 Message Slot3 Standard ID1 register"/>
+		<symbol name="C1MSL3EID0" address="0x801532" size="1" description="CAN1 Message Slot3 Extended ID0 register"/>
+		<symbol name="C1MSL3EID1" address="0x801533" size="1" description="CAN1 Message Slot3 Extended ID1 register"/>
+		<symbol name="C1MSL3EID2" address="0x801534" size="1" description="CAN1 Message Slot3 Extended ID2 register"/>
+		<symbol name="C1MSL3DLC" address="0x801535" size="1" description="CAN1 Message Slot3 Data Length register"/>
+		<symbol name="C1MSL3DT0" address="0x801536" size="1" description="CAN1 Message Slot3 Data0 register"/>
+		<symbol name="C1MSL3DT1" address="0x801537" size="1" description="CAN1 Message Slot3 Data1 register"/>
+		<symbol name="C1MSL3DT2" address="0x801538" size="1" description="CAN1 Message Slot3 Data2 register"/>
+		<symbol name="C1MSL3DT3" address="0x801539" size="1" description="CAN1 Message Slot3 Data3 register"/>
+		<symbol name="C1MSL3DT4" address="0x80153A" size="1" description="CAN1 Message Slot3 Data4 register"/>
+		<symbol name="C1MSL3DT5" address="0x80153B" size="1" description="CAN1 Message Slot3 Data5 register"/>
+		<symbol name="C1MSL3DT6" address="0x80153C" size="1" description="CAN1 Message Slot3 Data6 register"/>
+		<symbol name="C1MSL3DT7" address="0x80153D" size="1" description="CAN1 Message Slot3 Data7 register"/>
+		<symbol name="C1MSL3TSP" address="0x80153E" size="2" description="CAN1 Message Slot3 Time Stamp register"/>
+		<symbol name="C1MSL4SID0" address="0x801540" size="1" description="CAN1 Message Slot4 Standard ID0 register"/>
+		<symbol name="C1MSL4SID1" address="0x801541" size="1" description="CAN1 Message Slot4 Standard ID1 register"/>
+		<symbol name="C1MSL4EID0" address="0x801542" size="1" description="CAN1 Message Slot4 Extended ID0 register"/>
+		<symbol name="C1MSL4EID1" address="0x801543" size="1" description="CAN1 Message Slot4 Extended ID1 register"/>
+		<symbol name="C1MSL4EID2" address="0x801544" size="1" description="CAN1 Message Slot4 Extended ID2 register"/>
+		<symbol name="C1MSL4DLC" address="0x801545" size="1" description="CAN1 Message Slot4 Data Length register"/>
+		<symbol name="C1MSL4DT0" address="0x801546" size="1" description="CAN1 Message Slot4 Data0 register"/>
+		<symbol name="C1MSL4DT1" address="0x801547" size="1" description="CAN1 Message Slot4 Data1 register"/>
+		<symbol name="C1MSL4DT2" address="0x801548" size="1" description="CAN1 Message Slot4 Data2 register"/>
+		<symbol name="C1MSL4DT3" address="0x801549" size="1" description="CAN1 Message Slot4 Data3 register"/>
+		<symbol name="C1MSL4DT4" address="0x80154A" size="1" description="CAN1 Message Slot4 Data4 register"/>
+		<symbol name="C1MSL4DT5" address="0x80154B" size="1" description="CAN1 Message Slot4 Data5 register"/>
+		<symbol name="C1MSL4DT6" address="0x80154C" size="1" description="CAN1 Message Slot4 Data6 register"/>
+		<symbol name="C1MSL4DT7" address="0x80154D" size="1" description="CAN1 Message Slot4 Data7 register"/>
+		<symbol name="C1MSL4TSP" address="0x80154E" size="2" description="CAN1 Message Slot4 Time Stamp register"/>
+		<symbol name="C1MSL5SID0" address="0x801550" size="1" description="CAN1 Message Slot5 Standard ID0 register"/>
+		<symbol name="C1MSL5SID1" address="0x801551" size="1" description="CAN1 Message Slot5 Standard ID1 register"/>
+		<symbol name="C1MSL5EID0" address="0x801552" size="1" description="CAN1 Message Slot5 Extended ID0 register"/>
+		<symbol name="C1MSL5EID1" address="0x801553" size="1" description="CAN1 Message Slot5 Extended ID1 register"/>
+		<symbol name="C1MSL5EID2" address="0x801554" size="1" description="CAN1 Message Slot5 Extended ID2 register"/>
+		<symbol name="C1MSL5DLC" address="0x801555" size="1" description="CAN1 Message Slot5 Data Length register"/>
+		<symbol name="C1MSL5DT0" address="0x801556" size="1" description="CAN1 Message Slot5 Data0 register"/>
+		<symbol name="C1MSL5DT1" address="0x801557" size="1" description="CAN1 Message Slot5 Data1 register"/>
+		<symbol name="C1MSL5DT2" address="0x801558" size="1" description="CAN1 Message Slot5 Data2 register"/>
+		<symbol name="C1MSL5DT3" address="0x801559" size="1" description="CAN1 Message Slot5 Data3 register"/>
+		<symbol name="C1MSL5DT4" address="0x80155A" size="1" description="CAN1 Message Slot5 Data4 register"/>
+		<symbol name="C1MSL5DT5" address="0x80155B" size="1" description="CAN1 Message Slot5 Data5 register"/>
+		<symbol name="C1MSL5DT6" address="0x80155C" size="1" description="CAN1 Message Slot5 Data6 register"/>
+		<symbol name="C1MSL5DT7" address="0x80155D" size="1" description="CAN1 Message Slot5 Data7 register"/>
+		<symbol name="C1MSL5TSP" address="0x80155E" size="2" description="CAN1 Message Slot5 Time Stamp register"/>
+		<symbol name="C1MSL6SID0" address="0x801560" size="1" description="CAN1 Message Slot6 Standard ID0 register"/>
+		<symbol name="C1MSL6SID1" address="0x801561" size="1" description="CAN1 Message Slot6 Standard ID1 register"/>
+		<symbol name="C1MSL6EID0" address="0x801562" size="1" description="CAN1 Message Slot6 Extended ID0 register"/>
+		<symbol name="C1MSL6EID1" address="0x801563" size="1" description="CAN1 Message Slot6 Extended ID1 register"/>
+		<symbol name="C1MSL6EID2" address="0x801564" size="1" description="CAN1 Message Slot6 Extended ID2 register"/>
+		<symbol name="C1MSL6DLC" address="0x801565" size="1" description="CAN1 Message Slot6 Data Length register"/>
+		<symbol name="C1MSL6DT0" address="0x801566" size="1" description="CAN1 Message Slot6 Data0 register"/>
+		<symbol name="C1MSL6DT1" address="0x801567" size="1" description="CAN1 Message Slot6 Data1 register"/>
+		<symbol name="C1MSL6DT2" address="0x801568" size="1" description="CAN1 Message Slot6 Data2 register"/>
+		<symbol name="C1MSL6DT3" address="0x801569" size="1" description="CAN1 Message Slot6 Data3 register"/>
+		<symbol name="C1MSL6DT4" address="0x80156A" size="1" description="CAN1 Message Slot6 Data4 register"/>
+		<symbol name="C1MSL6DT5" address="0x80156B" size="1" description="CAN1 Message Slot6 Data5 register"/>
+		<symbol name="C1MSL6DT6" address="0x80156C" size="1" description="CAN1 Message Slot6 Data6 register"/>
+		<symbol name="C1MSL6DT7" address="0x80156D" size="1" description="CAN1 Message Slot6 Data7 register"/>
+		<symbol name="C1MSL6TSP" address="0x80156E" size="2" description="CAN1 Message Slot6 Time Stamp register"/>
+		<symbol name="C1MSL7SID0" address="0x801570" size="1" description="CAN1 Message Slot7 Standard ID0 register"/>
+		<symbol name="C1MSL7SID1" address="0x801571" size="1" description="CAN1 Message Slot7 Standard ID1 register"/>
+		<symbol name="C1MSL7EID0" address="0x801572" size="1" description="CAN1 Message Slot7 Extended ID0 register"/>
+		<symbol name="C1MSL7EID1" address="0x801573" size="1" description="CAN1 Message Slot7 Extended ID1 register"/>
+		<symbol name="C1MSL7EID2" address="0x801574" size="1" description="CAN1 Message Slot7 Extended ID2 register"/>
+		<symbol name="C1MSL7DLC" address="0x801575" size="1" description="CAN1 Message Slot7 Data Length register"/>
+		<symbol name="C1MSL7DT0" address="0x801576" size="1" description="CAN1 Message Slot7 Data0 register"/>
+		<symbol name="C1MSL7DT1" address="0x801577" size="1" description="CAN1 Message Slot7 Data1 register"/>
+		<symbol name="C1MSL7DT2" address="0x801578" size="1" description="CAN1 Message Slot7 Data2 register"/>
+		<symbol name="C1MSL7DT3" address="0x801579" size="1" description="CAN1 Message Slot7 Data3 register"/>
+		<symbol name="C1MSL7DT4" address="0x80157A" size="1" description="CAN1 Message Slot7 Data4 register"/>
+		<symbol name="C1MSL7DT5" address="0x80157B" size="1" description="CAN1 Message Slot7 Data5 register"/>
+		<symbol name="C1MSL7DT6" address="0x80157C" size="1" description="CAN1 Message Slot7 Data6 register"/>
+		<symbol name="C1MSL7DT7" address="0x80157D" size="1" description="CAN1 Message Slot7 Data7 register"/>
+		<symbol name="C1MSL7TSP" address="0x80157E" size="2" description="CAN1 Message Slot7 Time Stamp register"/>
+		<symbol name="C1MSL8SID0" address="0x801580" size="1" description="CAN1 Message Slot8 Standard ID0 register"/>
+		<symbol name="C1MSL8SID1" address="0x801581" size="1" description="CAN1 Message Slot8 Standard ID1 register"/>
+		<symbol name="C1MSL8EID0" address="0x801582" size="1" description="CAN1 Message Slot8 Extended ID0 register"/>
+		<symbol name="C1MSL8EID1" address="0x801583" size="1" description="CAN1 Message Slot8 Extended ID1 register"/>
+		<symbol name="C1MSL8EID2" address="0x801584" size="1" description="CAN1 Message Slot8 Extended ID2 register"/>
+		<symbol name="C1MSL8DLC" address="0x801585" size="1" description="CAN1 Message Slot8 Data Length register"/>
+		<symbol name="C1MSL8DT0" address="0x801586" size="1" description="CAN1 Message Slot8 Data0 register"/>
+		<symbol name="C1MSL8DT1" address="0x801587" size="1" description="CAN1 Message Slot8 Data1 register"/>
+		<symbol name="C1MSL8DT2" address="0x801588" size="1" description="CAN1 Message Slot8 Data2 register"/>
+		<symbol name="C1MSL8DT3" address="0x801589" size="1" description="CAN1 Message Slot8 Data3 register"/>
+		<symbol name="C1MSL8DT4" address="0x80158A" size="1" description="CAN1 Message Slot8 Data4 register"/>
+		<symbol name="C1MSL8DT5" address="0x80158B" size="1" description="CAN1 Message Slot8 Data5 register"/>
+		<symbol name="C1MSL8DT6" address="0x80158C" size="1" description="CAN1 Message Slot8 Data6 register"/>
+		<symbol name="C1MSL8DT7" address="0x80158D" size="1" description="CAN1 Message Slot8 Data7 register"/>
+		<symbol name="C1MSL8TSP" address="0x80158E" size="2" description="CAN1 Message Slot8 Time Stamp register"/>
+		<symbol name="C1MSL9SID0" address="0x801590" size="1" description="CAN1 Message Slot9 Standard ID0 register"/>
+		<symbol name="C1MSL9SID1" address="0x801591" size="1" description="CAN1 Message Slot9 Standard ID1 register"/>
+		<symbol name="C1MSL9EID0" address="0x801592" size="1" description="CAN1 Message Slot9 Extended ID0 register"/>
+		<symbol name="C1MSL9EID1" address="0x801593" size="1" description="CAN1 Message Slot9 Extended ID1 register"/>
+		<symbol name="C1MSL9EID2" address="0x801594" size="1" description="CAN1 Message Slot9 Extended ID2 register"/>
+		<symbol name="C1MSL9DLC" address="0x801595" size="1" description="CAN1 Message Slot9 Data Length register"/>
+		<symbol name="C1MSL9DT0" address="0x801596" size="1" description="CAN1 Message Slot9 Data0 register"/>
+		<symbol name="C1MSL9DT1" address="0x801597" size="1" description="CAN1 Message Slot9 Data1 register"/>
+		<symbol name="C1MSL9DT2" address="0x801598" size="1" description="CAN1 Message Slot9 Data2 register"/>
+		<symbol name="C1MSL9DT3" address="0x801599" size="1" description="CAN1 Message Slot9 Data3 register"/>
+		<symbol name="C1MSL9DT4" address="0x80159A" size="1" description="CAN1 Message Slot9 Data4 register"/>
+		<symbol name="C1MSL9DT5" address="0x80159B" size="1" description="CAN1 Message Slot9 Data5 register"/>
+		<symbol name="C1MSL9DT6" address="0x80159C" size="1" description="CAN1 Message Slot9 Data6 register"/>
+		<symbol name="C1MSL9DT7" address="0x80159D" size="1" description="CAN1 Message Slot9 Data7 register"/>
+		<symbol name="C1MSL9TSP" address="0x80159E" size="2" description="CAN1 Message Slot9 Time Stamp register"/>
+		<symbol name="C1MSL10SID0" address="0x8015A0" size="1" description="CAN1 Message Slot10 Standard ID0 register"/>
+		<symbol name="C1MSL10SID1" address="0x8015A1" size="1" description="CAN1 Message Slot10 Standard ID1 register"/>
+		<symbol name="C1MSL10EID0" address="0x8015A2" size="1" description="CAN1 Message Slot10 Extended ID0 register"/>
+		<symbol name="C1MSL10EID1" address="0x8015A3" size="1" description="CAN1 Message Slot10 Extended ID1 register"/>
+		<symbol name="C1MSL10EID2" address="0x8015A4" size="1" description="CAN1 Message Slot10 Extended ID2 register"/>
+		<symbol name="C1MSL10DLC" address="0x8015A5" size="1" description="CAN1 Message Slot10 Data Length register"/>
+		<symbol name="C1MSL10DT0" address="0x8015A6" size="1" description="CAN1 Message Slot10 Data0 register"/>
+		<symbol name="C1MSL10DT1" address="0x8015A7" size="1" description="CAN1 Message Slot10 Data1 register"/>
+		<symbol name="C1MSL10DT2" address="0x8015A8" size="1" description="CAN1 Message Slot10 Data2 register"/>
+		<symbol name="C1MSL10DT3" address="0x8015A9" size="1" description="CAN1 Message Slot10 Data3 register"/>
+		<symbol name="C1MSL10DT4" address="0x8015AA" size="1" description="CAN1 Message Slot10 Data4 register"/>
+		<symbol name="C1MSL10DT5" address="0x8015AB" size="1" description="CAN1 Message Slot10 Data5 register"/>
+		<symbol name="C1MSL10DT6" address="0x8015AC" size="1" description="CAN1 Message Slot10 Data6 register"/>
+		<symbol name="C1MSL10DT7" address="0x8015AD" size="1" description="CAN1 Message Slot10 Data7 register"/>
+		<symbol name="C1MSL10TSP" address="0x8015AE" size="2" description="CAN1 Message Slot10 Time Stamp register"/>
+		<symbol name="C1MSL11SID0" address="0x8015B0" size="1" description="CAN1 Message Slot11 Standard ID0 register"/>
+		<symbol name="C1MSL11SID1" address="0x8015B1" size="1" description="CAN1 Message Slot11 Standard ID1 register"/>
+		<symbol name="C1MSL11EID0" address="0x8015B2" size="1" description="CAN1 Message Slot11 Extended ID0 register"/>
+		<symbol name="C1MSL11EID1" address="0x8015B3" size="1" description="CAN1 Message Slot11 Extended ID1 register"/>
+		<symbol name="C1MSL11EID2" address="0x8015B4" size="1" description="CAN1 Message Slot11 Extended ID2 register"/>
+		<symbol name="C1MSL11DLC" address="0x8015B5" size="1" description="CAN1 Message Slot11 Data Length register"/>
+		<symbol name="C1MSL11DT0" address="0x8015B6" size="1" description="CAN1 Message Slot11 Data0 register"/>
+		<symbol name="C1MSL11DT1" address="0x8015B7" size="1" description="CAN1 Message Slot11 Data1 register"/>
+		<symbol name="C1MSL11DT2" address="0x8015B8" size="1" description="CAN1 Message Slot11 Data2 register"/>
+		<symbol name="C1MSL11DT3" address="0x8015B9" size="1" description="CAN1 Message Slot11 Data3 register"/>
+		<symbol name="C1MSL11DT4" address="0x8015BA" size="1" description="CAN1 Message Slot11 Data4 register"/>
+		<symbol name="C1MSL11DT5" address="0x8015BB" size="1" description="CAN1 Message Slot11 Data5 register"/>
+		<symbol name="C1MSL11DT6" address="0x8015BC" size="1" description="CAN1 Message Slot11 Data6 register"/>
+		<symbol name="C1MSL11DT7" address="0x8015BD" size="1" description="CAN1 Message Slot11 Data7 register"/>
+		<symbol name="C1MSL11TSP" address="0x8015BE" size="2" description="CAN1 Message Slot11 Time Stamp register"/>
+		<symbol name="C1MSL12SID0" address="0x8015C0" size="1" description="CAN1 Message Slot12 Standard ID0 register"/>
+		<symbol name="C1MSL12SID1" address="0x8015C1" size="1" description="CAN1 Message Slot12 Standard ID1 register"/>
+		<symbol name="C1MSL12EID0" address="0x8015C2" size="1" description="CAN1 Message Slot12 Extended ID0 register"/>
+		<symbol name="C1MSL12EID1" address="0x8015C3" size="1" description="CAN1 Message Slot12 Extended ID1 register"/>
+		<symbol name="C1MSL12EID2" address="0x8015C4" size="1" description="CAN1 Message Slot12 Extended ID2 register"/>
+		<symbol name="C1MSL12DLC" address="0x8015C5" size="1" description="CAN1 Message Slot12 Data Length register"/>
+		<symbol name="C1MSL12DT0" address="0x8015C6" size="1" description="CAN1 Message Slot12 Data0 register"/>
+		<symbol name="C1MSL12DT1" address="0x8015C7" size="1" description="CAN1 Message Slot12 Data1 register"/>
+		<symbol name="C1MSL12DT2" address="0x8015C8" size="1" description="CAN1 Message Slot12 Data2 register"/>
+		<symbol name="C1MSL12DT3" address="0x8015C9" size="1" description="CAN1 Message Slot12 Data3 register"/>
+		<symbol name="C1MSL12DT4" address="0x8015CA" size="1" description="CAN1 Message Slot12 Data4 register"/>
+		<symbol name="C1MSL12DT5" address="0x8015CB" size="1" description="CAN1 Message Slot12 Data5 register"/>
+		<symbol name="C1MSL12DT6" address="0x8015CC" size="1" description="CAN1 Message Slot12 Data6 register"/>
+		<symbol name="C1MSL12DT7" address="0x8015CD" size="1" description="CAN1 Message Slot12 Data7 register"/>
+		<symbol name="C1MSL12TSP" address="0x8015CE" size="2" description="CAN1 Message Slot12 Time Stamp register"/>
+		<symbol name="C1MSL13SID0" address="0x8015D0" size="1" description="CAN1 Message Slot13 Standard ID0 register"/>
+		<symbol name="C1MSL13SID1" address="0x8015D1" size="1" description="CAN1 Message Slot13 Standard ID1 register"/>
+		<symbol name="C1MSL13EID0" address="0x8015D2" size="1" description="CAN1 Message Slot13 Extended ID0 register"/>
+		<symbol name="C1MSL13EID1" address="0x8015D3" size="1" description="CAN1 Message Slot13 Extended ID1 register"/>
+		<symbol name="C1MSL13EID2" address="0x8015D4" size="1" description="CAN1 Message Slot13 Extended ID2 register"/>
+		<symbol name="C1MSL13DLC" address="0x8015D5" size="1" description="CAN1 Message Slot13 Data Length register"/>
+		<symbol name="C1MSL13DT0" address="0x8015D6" size="1" description="CAN1 Message Slot13 Data0 register"/>
+		<symbol name="C1MSL13DT1" address="0x8015D7" size="1" description="CAN1 Message Slot13 Data1 register"/>
+		<symbol name="C1MSL13DT2" address="0x8015D8" size="1" description="CAN1 Message Slot13 Data2 register"/>
+		<symbol name="C1MSL13DT3" address="0x8015D9" size="1" description="CAN1 Message Slot13 Data3 register"/>
+		<symbol name="C1MSL13DT4" address="0x8015DA" size="1" description="CAN1 Message Slot13 Data4 register"/>
+		<symbol name="C1MSL13DT5" address="0x8015DB" size="1" description="CAN1 Message Slot13 Data5 register"/>
+		<symbol name="C1MSL13DT6" address="0x8015DC" size="1" description="CAN1 Message Slot13 Data6 register"/>
+		<symbol name="C1MSL13DT7" address="0x8015DD" size="1" description="CAN1 Message Slot13 Data7 register"/>
+		<symbol name="C1MSL13TSP" address="0x8015DE" size="2" description="CAN1 Message Slot13 Time Stamp register"/>
+		<symbol name="C1MSL14SID0" address="0x8015E0" size="1" description="CAN1 Message Slot14 Standard ID0 register"/>
+		<symbol name="C1MSL14SID1" address="0x8015E1" size="1" description="CAN1 Message Slot14 Standard ID1 register"/>
+		<symbol name="C1MSL14EID0" address="0x8015E2" size="1" description="CAN1 Message Slot14 Extended ID0 register"/>
+		<symbol name="C1MSL14EID1" address="0x8015E3" size="1" description="CAN1 Message Slot14 Extended ID1 register"/>
+		<symbol name="C1MSL14EID2" address="0x8015E4" size="1" description="CAN1 Message Slot14 Extended ID2 register"/>
+		<symbol name="C1MSL14DLC" address="0x8015E5" size="1" description="CAN1 Message Slot14 Data Length register"/>
+		<symbol name="C1MSL14DT0" address="0x8015E6" size="1" description="CAN1 Message Slot14 Data0 register"/>
+		<symbol name="C1MSL14DT1" address="0x8015E7" size="1" description="CAN1 Message Slot14 Data1 register"/>
+		<symbol name="C1MSL14DT2" address="0x8015E8" size="1" description="CAN1 Message Slot14 Data2 register"/>
+		<symbol name="C1MSL14DT3" address="0x8015E9" size="1" description="CAN1 Message Slot14 Data3 register"/>
+		<symbol name="C1MSL14DT4" address="0x8015EA" size="1" description="CAN1 Message Slot14 Data4 register"/>
+		<symbol name="C1MSL14DT5" address="0x8015EB" size="1" description="CAN1 Message Slot14 Data5 register"/>
+		<symbol name="C1MSL14DT6" address="0x8015EC" size="1" description="CAN1 Message Slot14 Data6 register"/>
+		<symbol name="C1MSL14DT7" address="0x8015ED" size="1" description="CAN1 Message Slot14 Data7 register"/>
+		<symbol name="C1MSL14TSP" address="0x8015EE" size="2" description="CAN1 Message Slot14 Time Stamp register"/>
+		<symbol name="C1MSL15SID0" address="0x8015F0" size="1" description="CAN1 Message Slot15 Standard ID0 register"/>
+		<symbol name="C1MSL15SID1" address="0x8015F1" size="1" description="CAN1 Message Slot15 Standard ID1 register"/>
+		<symbol name="C1MSL15EID0" address="0x8015F2" size="1" description="CAN1 Message Slot15 Extended ID0 register"/>
+		<symbol name="C1MSL15EID1" address="0x8015F3" size="1" description="CAN1 Message Slot15 Extended ID1 register"/>
+		<symbol name="C1MSL15EID2" address="0x8015F4" size="1" description="CAN1 Message Slot15 Extended ID2 register"/>
+		<symbol name="C1MSL15DLC" address="0x8015F5" size="1" description="CAN1 Message Slot15 Data Length register"/>
+		<symbol name="C1MSL15DT0" address="0x8015F6" size="1" description="CAN1 Message Slot15 Data0 register"/>
+		<symbol name="C1MSL15DT1" address="0x8015F7" size="1" description="CAN1 Message Slot15 Data1 register"/>
+		<symbol name="C1MSL15DT2" address="0x8015F8" size="1" description="CAN1 Message Slot15 Data2 register"/>
+		<symbol name="C1MSL15DT3" address="0x8015F9" size="1" description="CAN1 Message Slot15 Data3 register"/>
+		<symbol name="C1MSL15DT4" address="0x8015FA" size="1" description="CAN1 Message Slot15 Data4 register"/>
+		<symbol name="C1MSL15DT5" address="0x8015FB" size="1" description="CAN1 Message Slot15 Data5 register"/>
+		<symbol name="C1MSL15DT6" address="0x8015FC" size="1" description="CAN1 Message Slot15 Data6 register"/>
+		<symbol name="C1MSL15DT7" address="0x8015FD" size="1" description="CAN1 Message Slot15 Data7 register"/>
+		<symbol name="C1MSL15TSP" address="0x8015FE" size="2" description="CAN1 Message Slot15 Time Stamp register"/>
+		<!-- END GENERATED SFR SYMBOLS -->
 	</default_symbols>
 
 	<default_memory_blocks>
-		<memory_block name="SFR" start_address="0x800000" length="0x4000" mode="rw" initialized="false"/>
+		<!-- The registers are volatile: every access counts, none may be merged or dropped. -->
+		<memory_block name="SFR" start_address="0x800000" length="0x4000" mode="rwv" initialized="false"/>
 		<memory_block name="RAM" start_address="0x804000" length="0x6000" mode="rw" initialized="false"/>
 	</default_memory_blocks>
 </processor_spec>

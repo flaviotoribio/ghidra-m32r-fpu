@@ -26,12 +26,12 @@
 	<language processor="m32r"
 	          endian="big"
 	          size="32"
-	          variant="v2-32186"
+	          variant="v2-32192"
 	          version="1.0"
 	          slafile="m32r.sla"
-	          processorspec="m32186.pspec"
-	          id="m32r:BE:32:v2-32186">
-		<description>Renesas M32R-FPU, 32185 / 32186 group</description>
+	          processorspec="m32192.pspec"
+	          id="m32r:BE:32:v2-32192">
+		<description>Renesas M32R-FPU, 32192 (also 32185 / 32186 / 32195 / 32196)</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
 	</language>
 </language_definitions>

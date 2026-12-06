@@ -36,19 +36,28 @@ class InterruptDispatchEmulation {
 		loadProgramMemory();
 	}
 
+	// Memory without contents and the registers start as zero: the handler reads peripheral
+	// registers and saves registers it never set.
 	private void loadProgramMemory() {
 		for (MemoryBlock block : program.getMemory().getBlocks()) {
-			if (!block.isInitialized()) {
-				continue;
-			}
 			byte[] bytes = new byte[(int) block.getSize()];
-			try {
-				block.getBytes(block.getStart(), bytes);
-			}
-			catch (MemoryAccessException unreadable) {
-				continue;
+			if (block.isInitialized()) {
+				try {
+					block.getBytes(block.getStart(), bytes);
+				}
+				catch (MemoryAccessException unreadable) {
+					continue;
+				}
 			}
 			emulator.getSharedState().setVar(block.getStart(), bytes.length, false, bytes);
+		}
+	}
+
+	private void clearRegisters(PcodeThread<byte[]> thread) {
+		for (Register register : program.getLanguage().getRegisters()) {
+			if (register.isBaseRegister() && !register.isProcessorContext()) {
+				thread.getState().setVar(register, new byte[register.getNumBytes()]);
+			}
 		}
 	}
 
@@ -68,6 +77,7 @@ class InterruptDispatchEmulation {
 			Utils.longToBytes(tableEntry.getOffset(), VECTOR_REGISTER_SIZE, bigEndian));
 
 		PcodeThread<byte[]> thread = emulator.newThread();
+		clearRegisters(thread);
 		Register stackPointer = program.getCompilerSpec().getStackPointer();
 		thread.getState().setVar(stackPointer,
 			Utils.longToBytes(SCRATCH_STACK_TOP, stackPointer.getNumBytes(), bigEndian));

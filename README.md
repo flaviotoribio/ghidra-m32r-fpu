@@ -17,6 +17,9 @@ The `mitsu` compiler spec passes the first four arguments in R0..R3 and returns 
 - `TRAP` and `RTE` save and restore the mode bits and the condition bit as the manual describes.
 - A 16-bit instruction that ends the flow takes the padding `NOP` of its word along
   (`RET | NOP`, `JMP R1 | NOP`, `BRA label | NOP`).
+- The jump through a table of branches that some compilers emit for a `switch` (`BL` to the next
+  word, `ADD R14,Rn`, `JMP R14`) is decoded as an indirect jump, so Ghidra's switch analysis
+  recovers the cases during auto-analysis.
 
 Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a
 division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.

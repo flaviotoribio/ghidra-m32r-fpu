@@ -46,12 +46,23 @@ define register offset=0x200 size=8 [ contextreg ];
 # Context
 # ---------------------------------------------------------------------------------------------
 
+# jump_table_step follows the three instructions of a jump through a table of branches, which
+# some compilers emit for a switch statement:
+#
+#     BL   next        R14 = address of the next word; not a call
+#     ADD  R14,Rn      Rn = 4 * index + 4
+#     JMP  R14         jumps into the table of BRA instructions that follows
+#
+# BL to the next word marks the ADD (step 1), that ADD marks the JMP (step 2), and the marked
+# JMP R14 is then an indirect jump instead of the function return.
+#
 # Programs that keep a fixed data base address in FP for their whole run can have FP-relative
 # operands shown and resolved as absolute addresses. fp_base_valid enables this; fp_base is the
 # value FP holds.
 define context contextreg
 	fp_base       = (0,31) noflow
 	fp_base_valid = (32,32) noflow
+	jump_table_step = (33,34) noflow
 ;
 
 # ---------------------------------------------------------------------------------------------
@@ -120,6 +131,11 @@ Target16: target is disp16 [ target = (inst_start & 0xFFFFFFFC) + (disp16 << 2);
 }
 
 Target24: target is disp24 [ target = (inst_start & 0xFFFFFFFC) + (disp24 << 2); ] {
+	export *:4 target;
+}
+
+# The target of a BL to the next word, which starts a jump through a table (see the context).
+JumpTableAdd: target is disp8 [ target = (inst_start & 0xFFFFFFFC) + (disp8 << 2); jump_table_step = 1; globalset(target, jump_table_step); ] {
 	export *:4 target;
 }
 

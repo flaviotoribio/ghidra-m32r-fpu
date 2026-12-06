@@ -146,3 +146,8 @@ utof_large	D100 4040	R1=FFFFFFFF	R0=4F800000
 fp_lduh	A0BD 0630	[808630:2]=BEEF	R0=BEEF
 fp_bset	A16D 0630	[808630:1]=0	[808630:1]=40
 fp_add3_address	80AD 0630	R0=0	R0=808630
+
+# --- jump through a table of branches (BL to the next word, ADD R14,Rn, JMP R14)
+jump_table_second_entry	7E01 F000 0EA1 1FCE 7F02 F000 7F03 F000	R1=8	R14=100C PC=1018
+jump_table_first_entry	7E01 F000 0EA1 1FCE 7F02 F000 7F03 F000	R1=4	R14=1008 PC=1010
+ret_without_table_is_a_return	0EA1 1FCE	R14=2000 R1=4	R14=2004 PC=2004

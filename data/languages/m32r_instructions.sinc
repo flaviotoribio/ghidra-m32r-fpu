@@ -7,6 +7,11 @@
 	Rdest = Rdest + Rsrc;
 }
 
+# ADD R14,Rn after a BL to the next word: the second step of a jump through a table.
+:ADD Rdest, Rsrc is jump_table_step=1 & op1=0x0 & Rdest & Rdest=14 & op2=0xA & Rsrc [ jump_table_step = 2; globalset(inst_next, jump_table_step); ] {
+	Rdest = Rdest + Rsrc;
+}
+
 # ADD3       1000 dest 1010 src | imm16
 :ADD3 Rdest, Rsrc, "#"simm16 is op1=0x8 & Rdest & op2=0xA & Rsrc; simm16 {
 	Rdest = Rsrc + simm16;
@@ -115,6 +120,12 @@
 :BL Target24 is opcode8w=0xFE & Target24 & ReturnAddress {
 	R14 = ReturnAddress;
 	call Target24;
+}
+
+# BL to the next word only loads R14: the first step of a jump through a table.
+:BL JumpTableAdd^PaddingNop is opcode8=0x7E & disp8=1 & JumpTableAdd & ReturnAddress; PaddingNop {
+	R14 = ReturnAddress;
+	goto JumpTableAdd;
 }
 
 # BLEZ       1011 0000 1100 src | disp16
@@ -227,6 +238,12 @@
 :RET^PaddingNop is opcode8=0x1F & subcode8=0xCE; PaddingNop {
 	local target:4 = R14 & 0xFFFFFFFC;
 	return [target];
+}
+
+# JMP R14 after BL to the next word and ADD R14,Rn: the jump into the table.
+:JMP Rsrc^PaddingNop is jump_table_step=2 & opcode8=0x1F & op2=0xC & Rsrc & Rsrc=14; PaddingNop {
+	local target:4 = R14 & 0xFFFFFFFC;
+	goto [target];
 }
 
 # LD         0010 dest 1100 src

@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import ghidra.app.plugin.assembler.Assembler;
 import ghidra.app.plugin.assembler.Assemblers;
@@ -15,6 +16,7 @@ import ghidra.app.plugin.assembler.sleigh.sem.AssemblyPatternBlock;
 import ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolution;
 import ghidra.app.plugin.assembler.sleigh.sem.AssemblyResolvedPatterns;
 import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.Address;
 import ghidra.program.model.listing.Instruction;
 
 public class AssemblerRoundTrip extends GhidraScript {
@@ -57,6 +59,17 @@ public class AssemblerRoundTrip extends GhidraScript {
 			result.examples.putIfAbsent(outcome, describeExample(instruction, outcome));
 		}
 		writeReport(arguments[0], results);
+	}
+
+	/** The encodings the assembler offers for NOP at an address, as sorted hex text. */
+	private String nopEncodingsAt(Address address) throws Exception {
+		TreeSet<String> encodings = new TreeSet<>();
+		for (AssemblyResolution resolution : assembler.resolveLine(address, "NOP")) {
+			if (resolution instanceof AssemblyResolvedPatterns patterns) {
+				encodings.add(patterns.getInstruction().fillMask().toString().replace(":", ""));
+			}
+		}
+		return String.join(" ", encodings);
 	}
 
 	private Outcome assembleAgain(Instruction instruction) throws Exception {
@@ -113,6 +126,9 @@ public class AssemblerRoundTrip extends GhidraScript {
 					}
 				}
 			}
+			Address wordStart = currentProgram.getMinAddress();
+			report.println("NOP at a word boundary: " + nopEncodingsAt(wordStart));
+			report.println("NOP in the second half: " + nopEncodingsAt(wordStart.add(2)));
 			report.println("TOTAL " + totals);
 		}
 	}

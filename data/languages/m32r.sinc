@@ -56,6 +56,9 @@ define register offset=0x200 size=8 [ contextreg ];
 # BL to the next word marks the ADD (step 1), that ADD marks the JMP (step 2), and the marked
 # JMP R14 is then an indirect jump instead of the function return.
 #
+# second_half applies the rule for the two halves of a word (see m32r_word_position.sinc).
+# It is worked out for each instruction and never stored.
+#
 # context_unused names the rest of the context register only so that it can be given a value:
 # Ghidra's assembler needs every bit of the context to be known.
 #
@@ -66,7 +69,8 @@ define context contextreg
 	fp_base       = (0,31) noflow
 	fp_base_valid = (32,32) noflow
 	jump_table_step = (33,34) noflow
-	context_unused  = (35,63) noflow
+	second_half     = (35,35) noflow
+	context_unused  = (36,63) noflow
 ;
 
 # ---------------------------------------------------------------------------------------------
@@ -85,6 +89,7 @@ define token instr16 (16)
 	Rsrc2    = (0,3)
 	CRdest   = (8,11)
 	CRsrc    = (0,3)
+	is32bit  = (15,15)
 	bitop    = (11,11)
 	bitpos   = (8,10)
 	shiftop  = (5,7)
@@ -175,7 +180,7 @@ BitMask: "#"bitpos is bitpos {
 
 # The padding NOP that fills the second half of a word after a 16-bit instruction. Instructions
 # that end the flow take it along, so that it does not stay behind as unreachable code.
-PaddingNop: " | NOP" is imm16=0xF000 {
+PaddingNop: " | NOP" is second_half=0 & imm16=0xF000 {
 }
 
 PaddingNop: is epsilon {

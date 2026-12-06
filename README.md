@@ -65,6 +65,7 @@ Where a microcomputer uses the language of another, the registers and interrupt 
 - One condition bit: the register `C`. `PSW` holds the other bits of CR0, and CBR reads as `C`.
 - `TRAP` and `RTE` save and restore the mode bits and the condition bit as the manual describes.
 - A 16-bit instruction that ends the flow takes the padding `NOP` of its word along (`RET | NOP`, `JMP R1 | NOP`, `BRA label | NOP`).
+- The two halves of a word: a 32-bit instruction is decoded only at a word boundary, and `F000` is `NOP` only as the second half of a word (`7000` is `NOP` anywhere). At a word boundary `F000` is the start of a 32-bit instruction, as on the processor, so it is left undecoded.
 - The jump through a table of branches that some compilers emit for a `switch` (`BL` to the next word, `ADD R14,Rn`, `JMP R14`) is decoded as an indirect jump, so Ghidra's switch analysis recovers the cases during auto-analysis.
 
 Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.

@@ -14,6 +14,7 @@
 			<set name="fp_base" val="0"/>
 			<set name="fp_base_valid" val="0"/>
 			<set name="jump_table_step" val="0"/>
+			<set name="second_half" val="0"/>
 			<set name="context_unused" val="0"/>
 		</context_set>
 	</context_data>

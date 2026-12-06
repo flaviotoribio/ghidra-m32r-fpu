@@ -151,3 +151,4 @@ fp_add3_address	80AD 0630	R0=0	R0=808630
 jump_table_second_entry	7E01 F000 0EA1 1FCE 7F02 F000 7F03 F000	R1=8	R14=100C PC=1018
 jump_table_first_entry	7E01 F000 0EA1 1FCE 7F02 F000 7F03 F000	R1=4	R14=1008 PC=1010
 ret_without_table_is_a_return	0EA1 1FCE	R14=2000 R1=4	R14=2004 PC=2004
+nop_in_second_half	6001 F000 6102 7000	R0=0 R1=0	R0=1 R1=2

@@ -5,3 +5,4 @@ define endian=big;
 @include "m32r.sinc"
 @include "m32r_instructions.sinc"
 @include "m32r_fpu.sinc"
+@include "m32r_word_position.sinc"

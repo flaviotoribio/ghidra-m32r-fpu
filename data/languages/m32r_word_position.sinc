@@ -1,0 +1,25 @@
+# Renesas M32R-FPU: the position of an instruction in its word.
+#
+# Included last, because it refers to every instruction.
+
+# The processor fetches a word at a time. A word whose top bit is set is one 32-bit instruction;
+# otherwise it holds two 16-bit instructions, and the top bit of the second one marks it as run
+# in parallel with the first, which only NOP may be. So:
+#
+#   - a 32-bit instruction starts only at a word boundary;
+#   - F000 is NOP only as the second half of a word, 7000 is NOP anywhere.
+#
+# The root of the decoding notes which half of the word the address is, WordPosition checks the
+# rule, and Instruction holds every instruction.
+
+WordPosition: Instruction is second_half=0 & Instruction {
+}
+
+WordPosition: Instruction is second_half=1 & is32bit=0 & Instruction {
+}
+
+WordPosition: "NOP" is second_half=1 & opcode8=0xF0 & subcode8=0x00 {
+}
+
+:^WordPosition is WordPosition [ second_half = (inst_start >> 1) & 1; ] {
+}

@@ -16,6 +16,7 @@ readonly PARALLEL_JOBS="${JOBS:-3}"
 readonly RESULT_FILES="funcs.txt disasm.txt decomp.c"
 readonly INSTRUCTION_TESTS_FILE="$REPO_DIR/tests/instructions.tsv"
 readonly TEST_RUN_NAME="instruction-tests"
+readonly NO_FP_BASE="-"
 
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}"
 
@@ -106,16 +107,19 @@ prepare_rom() { # <set> <profile> <rom name> <fp> <mcu>
 	install_module_set "$1" "$settings_dir"
 }
 
-# Imports the ROM into a throw-away project and runs the given post-script on it.
-run_headless() { # <rom path> <fp> <analysis option or ""> <post-script> <post-script argument>...
+# Imports the ROM into a throw-away project and runs the given post-script on it. With an FP
+# base, that base is set before anything else; without one, it is left to the analysis.
+run_headless() { # <rom path> <fp base or ""> <analysis option or ""> <post-script> <argument>...
 	local rom_path="$1" fp="$2" analysis_option="$3"
+	local fp_base_option=""
+	[ -z "$fp" ] || fp_base_option="-preScript SetFpBase.java $fp"
 	shift 3
 	# shellcheck disable=SC2086
 	XDG_CONFIG_HOME="$settings_dir" XDG_CACHE_HOME="$cache_dir" \
 		"$GHIDRA_DIR/support/analyzeHeadless" "$project_dir" harness \
 		-import "$rom_path" -loader BinaryLoader \
 		-processor "$language" -cspec "$compiler" $analysis_option \
-		-scriptPath "$SCRIPTS_DIR" -preScript SetFpBase.java "$fp" -postScript "$@" \
+		-scriptPath "$SCRIPTS_DIR" $fp_base_option -postScript "$@" \
 		-deleteProject > "$result_dir/ghidra.log" 2>&1 || true
 	rm -rf "$project_dir" "$cache_dir"
 }
@@ -130,10 +134,16 @@ analyze_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <dump mode>
 		return 1
 	fi
 	# shellcheck disable=SC2086
-	run_headless "$rom_path" "$fp" "" HarnessDump.java "$result_dir" $dump_mode
+	run_headless "$rom_path" "" "" HarnessDump.java "$result_dir" $dump_mode
 
 	if [ ! -f "$result_dir/summary.txt" ]; then
 		echo "FAIL $rom  $language  (see $result_dir/ghidra.log)"
+		return 1
+	fi
+	local found_fp
+	found_fp="$(summary_value "$result_dir/summary.txt" fp_base)"
+	if [ "$found_fp" != "$NO_FP_BASE" ] && [ "$found_fp" != "$fp" ]; then
+		echo "FAIL $rom  $language  FP base $found_fp, the corpus says $fp"
 		return 1
 	fi
 	echo "OK   $rom  $language  $(summary_value "$result_dir/summary.txt" functions) functions"

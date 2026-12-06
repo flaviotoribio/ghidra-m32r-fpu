@@ -4,6 +4,7 @@
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 
 import ghidra.app.decompiler.DecompInterface;
@@ -11,12 +12,14 @@ import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSet;
+import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Bookmark;
 import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Data;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Listing;
+import ghidra.program.model.listing.ProgramContext;
 import ghidra.program.model.mem.MemoryAccessException;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.util.exception.CancelledException;
@@ -26,6 +29,9 @@ public class HarnessDump extends GhidraScript {
 	private static final String SKIP_DECOMPILER_ARGUMENT = "nodecomp";
 	private static final int DECOMPILE_TIMEOUT_SECONDS = 60;
 	private static final int ERROR_CONTEXT_BYTES = 4;
+	private static final String FP_BASE_FIELD = "fp_base";
+	private static final String FP_BASE_VALID_FIELD = "fp_base_valid";
+	private static final String NO_FP_BASE = "-";
 
 	private File outputDirectory;
 	private Listing listing;
@@ -155,6 +161,7 @@ public class HarnessDump extends GhidraScript {
 			writeSummaryLine(out, "language", currentProgram.getLanguageID());
 			writeSummaryLine(out, "compiler",
 				currentProgram.getCompilerSpec().getCompilerSpecID());
+			writeSummaryLine(out, "fp_base", describeFpBase());
 			writeSummaryLine(out, "functions", functionCount);
 			writeSummaryLine(out, "instructions", instructionCount);
 			writeSummaryLine(out, "code_bytes", codeBytes);
@@ -169,6 +176,23 @@ public class HarnessDump extends GhidraScript {
 			writeSummaryLine(out, "decompile_failures",
 				decompiled ? decompileFailureCount : "skipped");
 		}
+	}
+
+	/** The FP base the program was disassembled with, in hexadecimal, or "-" if it has none. */
+	private String describeFpBase() {
+		Register base = currentProgram.getRegister(FP_BASE_FIELD);
+		Register valid = currentProgram.getRegister(FP_BASE_VALID_FIELD);
+		if (base == null || valid == null) {
+			return NO_FP_BASE;
+		}
+		ProgramContext context = currentProgram.getProgramContext();
+		Address anyAddress = currentProgram.getMinAddress();
+		BigInteger isValid = context.getValue(valid, anyAddress, false);
+		BigInteger value = context.getValue(base, anyAddress, false);
+		if (isValid == null || value == null || isValid.signum() == 0) {
+			return NO_FP_BASE;
+		}
+		return value.toString(16);
 	}
 
 	private static void writeSummaryLine(PrintWriter out, String key, Object value) {

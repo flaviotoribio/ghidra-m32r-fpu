@@ -45,8 +45,9 @@ tools/harness.sh test candidate v2
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME`
 override the Ghidra and JDK locations.
 
-Every run sets the FP base of the ROM (the `fp` column of the corpus) before disassembly, with
-`tools/ghidra_scripts/SetFpBase.java`.
+A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from
+the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column
+with `tools/ghidra_scripts/SetFpBase.java`.
 
 ## Two kinds of comparison
 
@@ -62,7 +63,7 @@ reports must be an intended change.
 
 | File | Contents |
 |---|---|
-| `summary.txt` | language, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
+| `summary.txt` | language, FP base, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
 | `funcs.txt` | entry address, body size, name of every function |
 | `disasm.txt` | address, bytes and text of every instruction |
 | `pcode.txt` | address, bytes, text and p-code of every instruction, tab-separated |

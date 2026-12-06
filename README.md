@@ -41,6 +41,7 @@ language's own part, so addresses above the RAM of the actual part do not exist 
 
 | Analyzer | What it does |
 |---|---|
+| M32R FP Base | Runs the start-up code from the reset vector in the emulator, up to the first call made after FP (R13) was loaded with an address in RAM, and takes that as the data base of the program. FP-relative operands are then shown and resolved as absolute addresses, and the decompiler knows the value of FP. The option "Base address" sets the base by hand. Runs before anything is disassembled. |
 | M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`. Needs one of the per-MCU languages. |
 | M32R Peripheral Registers | Defines the special function registers the language names as byte, word and double word data. |
 
@@ -81,8 +82,12 @@ division by zero and of out-of-range float conversions, FPSR updates and floatin
 Programs that keep a fixed data base address in FP (R13) can have FP-relative operands shown and
 resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)`. The base is a property of
 the program, not of the language: it is stored in the context fields `fp_base` and `fp_base_valid`.
-`tools/ghidra_scripts/SetFpBase.java <base in hex>` sets it before disassembly. Without it, the
-operands are shown as `@(disp,FP)`.
+The "M32R FP Base" analyzer finds it during auto-analysis. Without a base, the operands are shown
+as `@(disp,FP)`.
+
+The base is part of how an instruction is decoded, so it has to be known before the program is
+disassembled. To set it in a program that auto-analysis will not run on, use
+`tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
 
 ## Special function registers
 

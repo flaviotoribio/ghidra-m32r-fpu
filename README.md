@@ -1,7 +1,6 @@
 # m32r-v2
 
-Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 32185 / 32186,
-32192 / 32195 / 32196).
+Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 32185 / 32186, 32192 / 32195 / 32196).
 
 ## Languages
 
@@ -15,8 +14,7 @@ All share one compiled definition.
 
 ### Compiler specs
 
-Every language offers three compiler specs. Each defines the same three calling conventions and
-differs in which one is the default, so any single function can still be given any of them.
+Every language offers three compiler specs. Each defines the same three calling conventions and differs in which one is the default, so any single function can still be given any of them.
 
 | Compiler spec | Default convention | For |
 |---|---|---|
@@ -30,10 +28,7 @@ differs in which one is the default, so any single function can still be given a
 | `__cdecl` | R4..R7, then the stack | R0 | R8..R13, SP |
 | `__gnucall` | R0..R3, then the stack | R0, or R0:R1 for 64 bits | R8..R13, SP |
 
-All other general registers, R14 and the condition bit do not survive a call. Arguments on the
-stack start at the stack pointer the callee is entered with, four bytes each; the caller keeps
-room for them in its own frame. `__stdcall` and `__cdecl` were checked on compiled code;
-`__gnucall` follows the GCC sources and was not.
+All other general registers, R14 and the condition bit do not survive a call. Arguments on the stack start at the stack pointer the callee is entered with, four bytes each; the caller keeps room for them in its own frame. `__stdcall` and `__cdecl` were checked on compiled code; `__gnucall` follows the GCC sources and was not.
 
 ### Which language for which microcomputer
 
@@ -46,9 +41,7 @@ room for them in its own frame. `__stdcall` and `__cdecl` were checked on compil
 | 32185, 32195 | `v2-32192` | 32 KB of RAM; 512 KB of flash, so the lock registers of the upper flash blocks (`FELBANK`) are not there |
 | 32180, 32182 | none | their interrupt vector table and several register addresses match neither language |
 
-Where a microcomputer uses the language of another, the registers and interrupt sources it has
-are at the same addresses; the language only names more than it has. The RAM block is that of the
-language's own part, so addresses above the RAM of the actual part do not exist on it:
+Where a microcomputer uses the language of another, the registers and interrupt sources it has are at the same addresses; the language only names more than it has. The RAM block is that of the language's own part, so addresses above the RAM of the actual part do not exist on it:
 
 | Part | RAM | RAM range |
 |---|---|---|
@@ -71,14 +64,10 @@ language's own part, so addresses above the RAM of the actual part do not exist 
 - All 100 instructions of the manual, including the accumulator and floating-point groups.
 - One condition bit: the register `C`. `PSW` holds the other bits of CR0, and CBR reads as `C`.
 - `TRAP` and `RTE` save and restore the mode bits and the condition bit as the manual describes.
-- A 16-bit instruction that ends the flow takes the padding `NOP` of its word along
-  (`RET | NOP`, `JMP R1 | NOP`, `BRA label | NOP`).
-- The jump through a table of branches that some compilers emit for a `switch` (`BL` to the next
-  word, `ADD R14,Rn`, `JMP R14`) is decoded as an indirect jump, so Ghidra's switch analysis
-  recovers the cases during auto-analysis.
+- A 16-bit instruction that ends the flow takes the padding `NOP` of its word along (`RET | NOP`, `JMP R1 | NOP`, `BRA label | NOP`).
+- The jump through a table of branches that some compilers emit for a `switch` (`BL` to the next word, `ADD R14,Rn`, `JMP R14`) is decoded as an indirect jump, so Ghidra's switch analysis recovers the cases during auto-analysis.
 
-Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a
-division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.
+Not modelled: the switch of R15 between SPI and SPU when the stack mode changes, the result of a division by zero and of out-of-range float conversions, FPSR updates and floating-point exceptions.
 
 ## Layout
 
@@ -100,24 +89,15 @@ division by zero and of out-of-range float conversions, FPSR updates and floatin
 
 ## FP-relative operands
 
-Programs that keep a fixed data base address in FP (R13) can have FP-relative operands shown and
-resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)`. The base is a property of
-the program, not of the language: it is stored in the context fields `fp_base` and `fp_base_valid`.
-The "M32R FP Base" analyzer finds it during auto-analysis. Without a base, the operands are shown
-as `@(disp,FP)`.
+Programs that keep a fixed data base address in FP (R13) can have FP-relative operands shown and resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)`. The base is a property of the program, not of the language: it is stored in the context fields `fp_base` and `fp_base_valid`. The "M32R FP Base" analyzer finds it during auto-analysis. Without a base, the operands are shown as `@(disp,FP)`.
 
-The base is part of how an instruction is decoded, so it has to be known before the program is
-disassembled. To set it in a program that auto-analysis will not run on, use
-`tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
+The base is part of how an instruction is decoded, so it has to be known before the program is disassembled. To set it in a program that auto-analysis will not run on, use `tools/ghidra_scripts/SetFpBase.java <base in hex>` first.
 
 ## Moving a program from another M32R language
 
-A program disassembled with another M32R language can be moved to one of these without losing its
-annotations.
+A program disassembled with another M32R language can be moved to one of these without losing its annotations.
 
-1. Ghidra needs a translator between the two languages, because the old one has no context
-   register. Put a file like this, with the ID and version of the old language, in the
-   `data/languages` folder of any installed module and restart Ghidra:
+1. Ghidra needs a translator between the two languages, because the old one has no context register. Put a file like this, with the ID and version of the old language, in the `data/languages` folder of any installed module and restart Ghidra:
 
    ```xml
    <language_translation>
@@ -128,44 +108,29 @@ annotations.
    </language_translation>
    ```
 
-2. Open the program with exclusive access and run
-   `tools/ghidra_scripts/ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`.
-   It changes the language, sets the FP base and disassembles every instruction again at the same
-   address. Give the FP base when the old language resolved FP-relative operands with a fixed one.
+2. Open the program with exclusive access and run `tools/ghidra_scripts/ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`. It changes the language, sets the FP base and disassembles every instruction again at the same address. Give the FP base when the old language resolved FP-relative operands with a fixed one.
 
-The change cannot be undone, so work on a copy first. Symbols, comments, data, functions and their
-signatures, flow overrides and user references are kept. What changes:
+The change cannot be undone, so work on a copy first. Symbols, comments, data, functions and their signatures, flow overrides and user references are kept. What changes:
 
-- the registers and vectors named by the new language are added as labels, as secondary ones
-  where the program already has a label;
+- the registers and vectors named by the new language are added as labels, as secondary ones where the program already has a label;
 - operands that are now addresses get their default references;
-- a call to a function marked as not returning gets the flow override Ghidra gives such calls
-  when it disassembles them.
+- a call to a function marked as not returning gets the flow override Ghidra gives such calls when it disassembles them.
 
 ## Assembler
 
-Ghidra generates its assembler ("Patch Instruction") from the language, and every instruction
-form assembles back to its own bytes. Where an instruction has two encodings the assembler picks
-the shorter one: a `BL` or `BRA` that fits in 8 bits, an `LDI` whose value fits in 8 bits.
+Ghidra generates its assembler ("Patch Instruction") from the language, and every instruction form assembles back to its own bytes. Where an instruction has two encodings the assembler picks the shorter one: a `BL` or `BRA` that fits in 8 bits, an `LDI` whose value fits in 8 bits.
 
-The FP-relative forms depend on the FP base of the program, so they assemble only where that base
-is set. The form `@(disp,FP)` assembles anywhere and gives the same bytes.
+The FP-relative forms depend on the FP base of the program, so they assemble only where that base is set. The form `@(disp,FP)` assembles anywhere and gives the same bytes.
 
 ## Register names
 
-R13, R14 and R15 are named `FP`, `R14` and `SP`; Ghidra also accepts `R13`, `LR` and `R15` for
-them. The condition bit is the register `C`. The bits of `PSW` and `FPSR` have no names of their
-own: a register in a Ghidra language is at least a byte wide.
+R13, R14 and R15 are named `FP`, `R14` and `SP`; Ghidra also accepts `R13`, `LR` and `R15` for them. The condition bit is the register `C`. The bits of `PSW` and `FPSR` have no names of their own: a register in a Ghidra language is at least a byte wide.
 
 ## Special function registers
 
-The per-MCU processor specs name every special function register with its size and a one-line
-description, so a fresh import has them labelled, typed and commented (the description shows as
-the end-of-line comment of the register). The register block is volatile: the decompiler keeps
-every read and write.
+The per-MCU processor specs name every special function register with its size and a one-line description, so a fresh import has them labelled, typed and commented (the description shows as the end-of-line comment of the register). The register block is volatile: the decompiler keeps every read and write.
 
-The names come from the Renesas SFR header of each group and are written into the processor spec
-by a generator. To regenerate after a change to the generator, or to add a group:
+The names come from the Renesas SFR header of each group and are written into the processor spec by a generator. To regenerate after a change to the generator, or to add a group:
 
 ```bash
 java tools/GenPspec.java <path to>/sfr32176_pragma.h data/languages/m32176.pspec
@@ -177,6 +142,4 @@ java tools/GenPspec.java <path to>/sfr32192_pragma.h data/languages/m32192.pspec
 | 32176 | REJ05B0672, `sfr32176_pragma.h` |
 | 32192 (and 32185 / 32186 / 32195 / 32196) | REJ05B0692, `sfr32192_pragma.h` |
 
-Where the header names a location twice, as a wide register and as its halves, the wide one is
-the data item and the others are labels on or inside it; the description is that of the first
-name at each address. The headers themselves are not part of this repository.
+Where the header names a location twice, as a wide register and as its halves, the wide one is the data item and the others are labels on or inside it; the description is that of the first name at each address. The headers themselves are not part of this repository.

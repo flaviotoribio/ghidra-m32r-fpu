@@ -1,9 +1,6 @@
 # Regression harness
 
-`tools/harness.sh` imports each ROM of the corpus into a throw-away Ghidra project with a chosen
-language, runs auto-analysis and dumps the result with `tools/ghidra_scripts/HarnessDump.java`.
-It uses its own Ghidra settings folder under `local/harness/`, so the user's Ghidra configuration,
-installed extensions and projects are never touched.
+`tools/harness.sh` imports each ROM of the corpus into a throw-away Ghidra project with a chosen language, runs auto-analysis and dumps the result with `tools/ghidra_scripts/HarnessDump.java`. It uses its own Ghidra settings folder under `local/harness/`, so the user's Ghidra configuration, installed extensions and projects are never touched.
 
 ## Files
 
@@ -47,12 +44,9 @@ tools/harness.sh test candidate v2
 tools/harness.sh assemble candidate v2
 ```
 
-`JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME`
-override the Ghidra and JDK locations.
+`JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME` override the Ghidra and JDK locations.
 
-A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from
-the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column
-with `tools/ghidra_scripts/SetFpBase.java`.
+A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column with `tools/ghidra_scripts/SetFpBase.java`.
 
 ## Two kinds of comparison
 
@@ -61,8 +55,7 @@ with `tools/ghidra_scripts/SetFpBase.java`.
 | `run` + `diff` | the effect on a whole analysis: functions found, disassembly, decompiled C. Small changes in one instruction can move many lines, because analysis follows the code. |
 | `replay` + `PcodeDiff` | the change itself: the same instructions, at the same addresses, decoded by both modules and compared by text and by p-code, grouped by mnemonic. |
 
-A change to the instruction definitions is reviewed with `replay` first. Every group `PcodeDiff`
-reports must be an intended change.
+A change to the instruction definitions is reviewed with `replay` first. Every group `PcodeDiff` reports must be an intended change.
 
 ## Result files per ROM
 
@@ -82,22 +75,15 @@ reports must be an intended change.
 java tools/OpcodeSurvey.java local/harness/out/<set>/<profile>
 ```
 
-Prints, from the results of a run: how often each instruction occurs per ROM, which instructions of
-the manual never occur, and the words that failed to decode with the accumulator or FPU instruction
-their bits would match. A failed word inside a pointer table is data that was reached as code, not a
-missing instruction.
+Prints, from the results of a run: how often each instruction occurs per ROM, which instructions of the manual never occur, and the words that failed to decode with the accumulator or FPU instruction their bits would match. A failed word inside a pointer table is data that was reached as code, not a missing instruction.
 
 ## Emulator tests
 
-`tests/instructions.tsv` holds one case per line: a short instruction sequence, the state before
-and the state expected after, computed by hand from the manual. `harness.sh test` runs them in
-Ghidra's p-code emulator and prints the failures and a count. They need no ROM.
+`tests/instructions.tsv` holds one case per line: a short instruction sequence, the state before and the state expected after, computed by hand from the manual. `harness.sh test` runs them in Ghidra's p-code emulator and prints the failures and a count. They need no ROM.
 
 ## Assembler round trip
 
-`harness.sh assemble` analyzes each ROM and feeds the text of its instructions back to Ghidra's
-assembler, up to three samples of every instruction form, with the context the program has at
-the instruction. It prints the totals and every form that did not give its own bytes:
+`harness.sh assemble` analyzes each ROM and feeds the text of its instructions back to Ghidra's assembler, up to three samples of every instruction form, with the context the program has at the instruction. It prints the totals and every form that did not give its own bytes:
 
 | Outcome | Meaning |
 |---|---|

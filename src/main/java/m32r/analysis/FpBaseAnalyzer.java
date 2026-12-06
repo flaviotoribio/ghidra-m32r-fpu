@@ -24,10 +24,11 @@ import ghidra.util.task.TaskMonitor;
  * Finds the data base address a program keeps in FP and tells the language about it, so that
  * FP-relative operands are shown and resolved as absolute addresses.
  *
- * Such a program loads FP once in its start-up code and never changes it. This analyzer runs the
- * start-up code from the reset vector in the emulator up to the first call made after FP was
- * loaded. It must run before anything is disassembled, because the base is part of how an
- * instruction is decoded.
+ * Such a program loads FP in its start-up code, before it calls anything, and never changes it.
+ * This analyzer runs the start-up code from the reset vector in the emulator up to its first
+ * call. A program that uses FP as a frame pointer has no address in it at that point and gets
+ * no base. The analyzer must run before anything is disassembled, because the base is part of
+ * how an instruction is decoded.
  */
 public final class FpBaseAnalyzer extends AbstractAnalyzer {
 
@@ -95,7 +96,7 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 		return true;
 	}
 
-	/** Returns the value FP has at the first call after it was loaded, or null. */
+	/** Returns the value FP has at the first call of the start-up code, or null if it is no data address. */
 	private static Long findBaseInStartupCode(Program program, TaskMonitor monitor)
 			throws CancelledException {
 		Address resetVector =
@@ -114,8 +115,8 @@ public final class FpBaseAnalyzer extends AbstractAnalyzer {
 				if (flow == null || flow.isTerminal()) {
 					return null;
 				}
-				if (flow.isCall() && isDataAddress(program, base)) {
-					return base;
+				if (flow.isCall()) {
+					return isDataAddress(program, base) ? Long.valueOf(base) : null;
 				}
 				thread.stepInstruction();
 			}

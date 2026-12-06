@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Calling convention with the first four arguments in R0..R3 and the result in R0. -->
+<!-- Code that passes arguments in R0..R3 and keeps a fixed data base address in FP (R13).
+     Every compiler spec of this module defines the same three calling conventions and differs in
+     which one is the default, so that any function can be given any of them. -->
 <compiler_spec>
 	<data_organization>
+		<machine_alignment value="2"/>
+		<default_alignment value="2"/>
+		<default_pointer_alignment value="4"/>
 		<pointer_size value="4"/>
+		<char_type signed="true"/>
 		<short_size value="2"/>
 		<integer_size value="4"/>
-		<default_pointer_alignment value="4"/>
-		<default_alignment value="2"/>
-		<machine_alignment value="2"/>
+		<long_size value="4"/>
+		<long_long_size value="8"/>
+		<float_size value="4"/>
+		<double_size value="8"/>
+		<long_double_size value="8"/>
 		<size_alignment_map>
 			<entry size="1" alignment="1"/>
 			<entry size="2" alignment="2"/>
@@ -28,6 +36,7 @@
 	</returnaddress>
 
 	<default_proto>
+		<!-- Arguments in R0..R3, then on the stack; result in R0. R8..R13 are preserved. -->
 		<prototype name="__stdcall" extrapop="0" stackshift="0" strategy="register">
 			<input>
 				<pentry minsize="1" maxsize="4" extension="inttype">
@@ -46,14 +55,129 @@
 					<addr offset="0" space="stack"/>
 				</pentry>
 			</input>
-			<output killedbycall="true">
+			<output>
 				<pentry minsize="1" maxsize="4" extension="inttype">
 					<register name="R0"/>
 				</pentry>
 			</output>
 			<unaffected>
+				<register name="R8"/>
+				<register name="R9"/>
+				<register name="R10"/>
+				<register name="R11"/>
+				<register name="R12"/>
+				<register name="FP"/>
 				<register name="SP"/>
 			</unaffected>
+			<killedbycall>
+				<register name="R0"/>
+				<register name="R1"/>
+				<register name="R2"/>
+				<register name="R3"/>
+				<register name="R4"/>
+				<register name="R5"/>
+				<register name="R6"/>
+				<register name="R7"/>
+				<register name="R14"/>
+				<register name="C"/>
+			</killedbycall>
 		</prototype>
 	</default_proto>
+
+	<!-- Renesas CC32R: arguments in R4..R7, then on the stack; result in R0. R8..R13 are preserved. -->
+	<prototype name="__cdecl" extrapop="0" stackshift="0" strategy="register">
+		<input>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R4"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R5"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R6"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R7"/>
+			</pentry>
+			<pentry minsize="1" maxsize="500" align="4">
+				<addr offset="0" space="stack"/>
+			</pentry>
+		</input>
+		<output>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R0"/>
+			</pentry>
+		</output>
+		<unaffected>
+			<register name="R8"/>
+			<register name="R9"/>
+			<register name="R10"/>
+			<register name="R11"/>
+			<register name="R12"/>
+			<register name="FP"/>
+			<register name="SP"/>
+		</unaffected>
+		<killedbycall>
+			<register name="R0"/>
+			<register name="R1"/>
+			<register name="R2"/>
+			<register name="R3"/>
+			<register name="R4"/>
+			<register name="R5"/>
+			<register name="R6"/>
+			<register name="R7"/>
+			<register name="R14"/>
+			<register name="C"/>
+		</killedbycall>
+	</prototype>
+
+	<!-- GCC: arguments in R0..R3, then on the stack; result in R0, or in R0:R1 when it is 64 bits wide. R8..R13 are preserved. -->
+	<prototype name="__gnucall" extrapop="0" stackshift="0" strategy="register">
+		<input>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R0"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R1"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R2"/>
+			</pentry>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R3"/>
+			</pentry>
+			<pentry minsize="1" maxsize="500" align="4">
+				<addr offset="0" space="stack"/>
+			</pentry>
+		</input>
+		<output>
+			<pentry minsize="1" maxsize="4" extension="inttype">
+				<register name="R0"/>
+			</pentry>
+			<pentry minsize="5" maxsize="8">
+				<addr space="join" piece1="R0" piece2="R1"/>
+			</pentry>
+		</output>
+		<unaffected>
+			<register name="R8"/>
+			<register name="R9"/>
+			<register name="R10"/>
+			<register name="R11"/>
+			<register name="R12"/>
+			<register name="FP"/>
+			<register name="SP"/>
+		</unaffected>
+		<killedbycall>
+			<register name="R0"/>
+			<register name="R1"/>
+			<register name="R2"/>
+			<register name="R3"/>
+			<register name="R4"/>
+			<register name="R5"/>
+			<register name="R6"/>
+			<register name="R7"/>
+			<register name="R14"/>
+			<register name="C"/>
+		</killedbycall>
+	</prototype>
 </compiler_spec>

@@ -11,6 +11,8 @@
 	          id="m32r:BE:32:v2">
 		<description>Renesas M32R-FPU</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>
+		<compiler name="gcc" spec="m32r_gcc.cspec" id="gcc"/>
 	</language>
 	<language processor="m32r"
 	          endian="big"
@@ -22,6 +24,8 @@
 	          id="m32r:BE:32:v2-32176">
 		<description>Renesas M32R-FPU, 32176 group</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>
+		<compiler name="gcc" spec="m32r_gcc.cspec" id="gcc"/>
 	</language>
 	<language processor="m32r"
 	          endian="big"
@@ -33,5 +37,7 @@
 	          id="m32r:BE:32:v2-32192">
 		<description>Renesas M32R-FPU, 32192 (also 32185 / 32186 / 32195 / 32196)</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+		<compiler name="cc32r (Renesas CC32R, arguments in R4-R7)" spec="m32r_cc32r.cspec" id="cc32r"/>
+		<compiler name="gcc" spec="m32r_gcc.cspec" id="gcc"/>
 	</language>
 </language_definitions>

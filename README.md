@@ -11,8 +11,29 @@ Ghidra processor module for the Renesas M32R-FPU core (M32R/ECU series: 32176, 3
 | `m32r:BE:32:v2-32176` | the core + memory map, interrupt sources and special function registers of the 32176 group |
 | `m32r:BE:32:v2-32192` | the same for the 32192; also the language to use for the 32185, 32186, 32195 and 32196 (see below) |
 
-All share one compiled definition. The compiler spec `mitsu` passes the first four arguments in
-R0..R3 and returns in R0.
+All share one compiled definition.
+
+### Compiler specs
+
+Every language offers three compiler specs. Each defines the same three calling conventions and
+differs in which one is the default, so any single function can still be given any of them.
+
+| Compiler spec | Default convention | For |
+|---|---|---|
+| `mitsu` (the default) | `__stdcall` | code that passes arguments in R0..R3 and keeps a fixed data base address in FP |
+| `cc32r` | `__cdecl` | code built with the Renesas CC32R compiler |
+| `gcc` | `__gnucall` | code built with GCC |
+
+| Convention | Arguments | Result | Preserved by the callee |
+|---|---|---|---|
+| `__stdcall` | R0..R3, then the stack | R0 | R8..R13, SP |
+| `__cdecl` | R4..R7, then the stack | R0 | R8..R13, SP |
+| `__gnucall` | R0..R3, then the stack | R0, or R0:R1 for 64 bits | R8..R13, SP |
+
+All other general registers, R14 and the condition bit do not survive a call. Arguments on the
+stack start at the stack pointer the callee is entered with, four bytes each; the caller keeps
+room for them in its own frame. `__stdcall` and `__cdecl` were checked on compiled code;
+`__gnucall` follows the GCC sources and was not.
 
 ### Which language for which microcomputer
 

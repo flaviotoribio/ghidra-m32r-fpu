@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_translation>
+	<from_language version="1">m32r:2:default</from_language>
+	<to_language version="1">m32r:BE:32:v2-32192</to_language>
+	<clear_all_context/>
+	<map_compiler_spec from="default" to="mitsu"/>
+</language_translation>

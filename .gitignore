@@ -10,6 +10,9 @@ lib/*.jar
 *.slaspec.log
 *.class
 
+# the manual itself is not ours to distribute
+data/manuals/*.pdf
+
 # OS / editor
 .DS_Store
 *.bak*

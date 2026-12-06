@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_translation>
+	<from_language version="1">m32r:BE:32:cc32r</from_language>
+	<to_language version="1">m32r:BE:32:v2</to_language>
+	<clear_all_context/>
+	<map_compiler_spec from="cc32r" to="mitsu"/>
+</language_translation>

@@ -8,6 +8,7 @@
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32r.pspec"
+	          manualindexfile="../manuals/m32r.idx"
 	          id="m32r:BE:32:v2">
 		<description>Renesas M32R-FPU</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
@@ -21,6 +22,7 @@
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32176.pspec"
+	          manualindexfile="../manuals/m32r.idx"
 	          id="m32r:BE:32:v2-32176">
 		<description>Renesas M32R-FPU, 32176 group</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
@@ -34,6 +36,7 @@
 	          version="1.0"
 	          slafile="m32r.sla"
 	          processorspec="m32192.pspec"
+	          manualindexfile="../manuals/m32r.idx"
 	          id="m32r:BE:32:v2-32192">
 		<description>Renesas M32R-FPU, 32192 (also 32185 / 32186 / 32195 / 32196)</description>
 		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>

@@ -1,0 +1,30 @@
+# Moving a program from another M32R language
+
+A program disassembled with another M32R language can be moved to one of the languages of this module without losing its annotations.
+
+1. Ghidra needs a translator between the two languages, because the old one has no context register. The module brings translators (`data/languages/translators/`) from the M32R languages that were published before it, to each of its own languages:
+
+   | Old language ID | Old compiler spec | Becomes |
+   |---|---|---|
+   | `m32r:BE:32:cc32r` | `cc32r` | `mitsu` |
+   | `m32r:2:default` | `default` | `mitsu` |
+   | `m32r:2:fp8000` | `default` | `mitsu` |
+
+   With these, nothing has to be set up: Ghidra's "Set Language" offers the new languages for such a program, and the script below works. Keep the module of the old language installed until the program is moved; Ghidra needs it to open the program. For any other old language, put a file like this, with its ID and version, in the `data/languages` folder of any installed module and restart Ghidra:
+
+   ```xml
+   <language_translation>
+       <from_language version="1">OLD:LANGUAGE:ID</from_language>
+       <to_language version="1">m32r:BE:32:v2-32192</to_language>
+       <clear_all_context/>
+       <map_compiler_spec from="OLD_COMPILER_ID" to="mitsu"/>
+   </language_translation>
+   ```
+
+2. Use the script and not "Set Language" alone: the menu changes the language but cannot set the FP base, which has to be known when the instructions are decoded again. Open the program with exclusive access and run `tools/ghidra_scripts/ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`. It changes the language, sets the FP base and disassembles every instruction again at the same address. Give the FP base when the old language resolved FP-relative operands with a fixed one.
+
+The change cannot be undone, so work on a copy first. Symbols, comments, data, functions and their signatures, flow overrides and user references are kept. What changes:
+
+- the registers and vectors named by the new language are added as labels, as secondary ones where the program already has a label;
+- operands that are now addresses get their default references;
+- a call to a function marked as not returning gets the flow override Ghidra gives such calls when it disassembles them.

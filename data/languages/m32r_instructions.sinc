@@ -1,0 +1,699 @@
+# Renesas M32R-FPU: integer instructions, in the order of the Software Manual, chapter 3.
+#
+# Encodings are written as the manual does: four bits per group, first halfword first.
+
+# ADD        0000 dest 1010 src
+:ADD Rdest, Rsrc is op1=0x0 & Rdest & op2=0xA & Rsrc {
+	Rdest = Rdest + Rsrc;
+}
+
+# ADD3       1000 dest 1010 src | imm16
+:ADD3 Rdest, Rsrc, "#"simm16 is op1=0x8 & Rdest & op2=0xA & Rsrc; simm16 {
+	Rdest = Rsrc + simm16;
+}
+
+:ADD3 Rdest, "fp("FpWord")" is fp_base_valid=1 & op1=0x8 & Rdest & op2=0xA & Rsrc=13; FpWord {
+	Rdest = &FpWord;
+}
+
+# ADDI       0100 dest imm8
+:ADDI Rdest, "#"simm8 is op1=0x4 & Rdest & simm8 {
+	Rdest = Rdest + simm8;
+}
+
+# ADDV       0000 dest 1000 src
+:ADDV Rdest, Rsrc is op1=0x0 & Rdest & op2=0x8 & Rsrc {
+	C = scarry(Rdest, Rsrc);
+	Rdest = Rdest + Rsrc;
+}
+
+# ADDV3      1000 dest 1000 src | imm16
+:ADDV3 Rdest, Rsrc, "#"simm16 is op1=0x8 & Rdest & op2=0x8 & Rsrc; simm16 {
+	local addend:4 = simm16;
+	C = scarry(Rsrc, addend);
+	Rdest = Rsrc + addend;
+}
+
+# ADDX       0000 dest 1001 src
+:ADDX Rdest, Rsrc is op1=0x0 & Rdest & op2=0x9 & Rsrc {
+	local carryIn:4 = zext(C);
+	local sum:4 = Rdest + Rsrc;
+	C = carry(Rdest, Rsrc) || carry(sum, carryIn);
+	Rdest = sum + carryIn;
+}
+
+# ADDX of a register to itself: the carry out is its top bit and the result is a shift. Written
+# out because this is how compilers test a bit, and the decompiler then shows the mask.
+:ADDX Rdest, Rsrc is op1=0x0 & op2=0x9 & Rdest & Rsrc
+		& ((Rdest=0 & Rsrc=0) | (Rdest=1 & Rsrc=1) | (Rdest=2 & Rsrc=2) | (Rdest=3 & Rsrc=3)
+		| (Rdest=4 & Rsrc=4) | (Rdest=5 & Rsrc=5) | (Rdest=6 & Rsrc=6) | (Rdest=7 & Rsrc=7)
+		| (Rdest=8 & Rsrc=8) | (Rdest=9 & Rsrc=9) | (Rdest=10 & Rsrc=10) | (Rdest=11 & Rsrc=11)
+		| (Rdest=12 & Rsrc=12) | (Rdest=13 & Rsrc=13) | (Rdest=14 & Rsrc=14) | (Rdest=15 & Rsrc=15)) {
+	local carryIn:4 = zext(C);
+	local topBit:4 = Rdest & 0x80000000;
+	C = (topBit != 0);
+	Rdest = (Rdest << 1) | carryIn;
+}
+
+# AND        0000 dest 1100 src
+:AND Rdest, Rsrc is op1=0x0 & Rdest & op2=0xC & Rsrc {
+	Rdest = Rdest & Rsrc;
+}
+
+# AND3       1000 dest 1100 src | imm16
+:AND3 Rdest, Rsrc, "#"imm16 is op1=0x8 & Rdest & op2=0xC & Rsrc; imm16 {
+	Rdest = Rsrc & imm16;
+}
+
+# BC         0111 1100 disp8
+:BC Target8 is opcode8=0x7C & Target8 {
+	if (C) goto Target8;
+}
+
+# BC         1111 1100 disp24
+:BC Target24 is opcode8w=0xFC & Target24 {
+	if (C) goto Target24;
+}
+
+# BCLR       1010 0 bitpos 0111 src | disp16
+:BCLR BitMask, "@("disp16, Rsrc")" is op1=0xA & bitop=0 & BitMask & op2=0x7 & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	*:1 address = *:1 address & ~BitMask;
+}
+
+:BCLR BitMask, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x7 & Rsrc=13; FpByte {
+	FpByte = FpByte & ~BitMask;
+}
+
+# BEQ        1011 src1 0000 src2 | disp16
+:BEQ Rsrc1, Rsrc2, Target16 is op1=0xB & Rsrc1 & op2=0x0 & Rsrc2; Target16 {
+	if (Rsrc1 == Rsrc2) goto Target16;
+}
+
+# BEQZ       1011 0000 1000 src | disp16
+:BEQZ Rsrc, Target16 is opcode8=0xB0 & op2=0x8 & Rsrc; Target16 {
+	if (Rsrc == 0) goto Target16;
+}
+
+# BGEZ       1011 0000 1011 src | disp16
+:BGEZ Rsrc, Target16 is opcode8=0xB0 & op2=0xB & Rsrc; Target16 {
+	if (Rsrc s>= 0) goto Target16;
+}
+
+# BGTZ       1011 0000 1101 src | disp16
+:BGTZ Rsrc, Target16 is opcode8=0xB0 & op2=0xD & Rsrc; Target16 {
+	if (Rsrc s> 0) goto Target16;
+}
+
+# BL         0111 1110 disp8
+:BL Target8 is opcode8=0x7E & Target8 & ReturnAddress {
+	R14 = ReturnAddress;
+	call Target8;
+}
+
+# BL         1111 1110 disp24
+:BL Target24 is opcode8w=0xFE & Target24 & ReturnAddress {
+	R14 = ReturnAddress;
+	call Target24;
+}
+
+# BLEZ       1011 0000 1100 src | disp16
+:BLEZ Rsrc, Target16 is opcode8=0xB0 & op2=0xC & Rsrc; Target16 {
+	if (Rsrc s<= 0) goto Target16;
+}
+
+# BLTZ       1011 0000 1010 src | disp16
+:BLTZ Rsrc, Target16 is opcode8=0xB0 & op2=0xA & Rsrc; Target16 {
+	if (Rsrc s< 0) goto Target16;
+}
+
+# BNC        0111 1101 disp8
+:BNC Target8 is opcode8=0x7D & Target8 {
+	if (!C) goto Target8;
+}
+
+# BNC        1111 1101 disp24
+:BNC Target24 is opcode8w=0xFD & Target24 {
+	if (!C) goto Target24;
+}
+
+# BNE        1011 src1 0001 src2 | disp16
+:BNE Rsrc1, Rsrc2, Target16 is op1=0xB & Rsrc1 & op2=0x1 & Rsrc2; Target16 {
+	if (Rsrc1 != Rsrc2) goto Target16;
+}
+
+# BNEZ       1011 0000 1001 src | disp16
+:BNEZ Rsrc, Target16 is opcode8=0xB0 & op2=0x9 & Rsrc; Target16 {
+	if (Rsrc != 0) goto Target16;
+}
+
+# BRA        0111 1111 disp8
+:BRA Target8^PaddingNop is opcode8=0x7F & Target8; PaddingNop {
+	goto Target8;
+}
+
+# BRA        1111 1111 disp24
+:BRA Target24 is opcode8w=0xFF & Target24 {
+	goto Target24;
+}
+
+# BSET       1010 0 bitpos 0110 src | disp16
+:BSET BitMask, "@("disp16, Rsrc")" is op1=0xA & bitop=0 & BitMask & op2=0x6 & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	*:1 address = *:1 address | BitMask;
+}
+
+:BSET BitMask, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x6 & Rsrc=13; FpByte {
+	FpByte = FpByte | BitMask;
+}
+
+# BTST       0000 0 bitpos 1111 src
+:BTST BitMask, Rsrc is op1=0x0 & bitop=0 & BitMask & op2=0xF & Rsrc {
+	local tested:1 = Rsrc:1 & BitMask;
+	C = (tested != 0);
+}
+
+# CLRPSW     0111 0010 imm8
+:CLRPSW "#"imm8 is opcode8=0x72 & imm8 {
+	local cleared:4 = imm8;
+	PSW = PSW & ~(cleared & ($(PSW_SM) | $(PSW_IE)));
+	C = C && ((cleared & 1) == 0);
+}
+
+# CMP        0000 src1 0100 src2
+:CMP Rsrc1, Rsrc2 is op1=0x0 & Rsrc1 & op2=0x4 & Rsrc2 {
+	C = (Rsrc1 s< Rsrc2);
+}
+
+# CMPI       1000 0000 0100 src | imm16
+:CMPI Rsrc, "#"simm16 is opcode8=0x80 & op2=0x4 & Rsrc; simm16 {
+	C = (Rsrc s< simm16);
+}
+
+# CMPU       0000 src1 0101 src2
+:CMPU Rsrc1, Rsrc2 is op1=0x0 & Rsrc1 & op2=0x5 & Rsrc2 {
+	C = (Rsrc1 < Rsrc2);
+}
+
+# CMPUI      1000 0000 0101 src | imm16      (the immediate is sign-extended, then compared unsigned)
+:CMPUI Rsrc, "#"simm16 is opcode8=0x80 & op2=0x5 & Rsrc; simm16 {
+	C = (Rsrc < simm16);
+}
+
+# DIV        1001 dest 0000 src | 0000 0000 0000 0000
+:DIV Rdest, Rsrc is op1=0x9 & Rdest & op2=0x0 & Rsrc; imm16=0 {
+	Rdest = Rdest s/ Rsrc;
+}
+
+# DIVU       1001 dest 0001 src | 0000 0000 0000 0000
+:DIVU Rdest, Rsrc is op1=0x9 & Rdest & op2=0x1 & Rsrc; imm16=0 {
+	Rdest = Rdest / Rsrc;
+}
+
+# JL         0001 1110 1100 src
+:JL Rsrc is opcode8=0x1E & op2=0xC & Rsrc & ReturnAddress {
+	local target:4 = Rsrc & 0xFFFFFFFC;
+	R14 = ReturnAddress;
+	call [target];
+}
+
+# JMP        0001 1111 1100 src
+:JMP Rsrc^PaddingNop is opcode8=0x1F & op2=0xC & Rsrc; PaddingNop {
+	local target:4 = Rsrc & 0xFFFFFFFC;
+	goto [target];
+}
+
+# JMP R14 is the function return.
+:RET^PaddingNop is opcode8=0x1F & subcode8=0xCE; PaddingNop {
+	local target:4 = R14 & 0xFFFFFFFC;
+	return [target];
+}
+
+# LD         0010 dest 1100 src
+:LD Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xC & Rsrc {
+	Rdest = *:4 Rsrc;
+}
+
+# LD         0010 dest 1110 src
+:LD Rdest, "@"Rsrc"+" is op1=0x2 & Rdest & op2=0xE & Rsrc {
+	local value:4 = *:4 Rsrc;
+	Rsrc = Rsrc + 4;
+	Rdest = value;
+}
+
+# LD Rdest,@SP+ is the stack pop.
+:POP Rdest is op1=0x2 & Rdest & subcode8=0xEF {
+	local value:4 = *:4 SP;
+	SP = SP + 4;
+	Rdest = value;
+}
+
+# LD         1010 dest 1100 src | disp16
+:LD Rdest, "@("disp16, Rsrc")" is op1=0xA & Rdest & op2=0xC & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	Rdest = *:4 address;
+}
+
+:LD Rdest, "@fp("FpWord")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0xC & Rsrc=13; FpWord {
+	Rdest = FpWord;
+}
+
+# LD24       1110 dest imm24
+:LD24 Rdestw, "#"imm24 is op1w=0xE & Rdestw & imm24 {
+	Rdestw = imm24;
+}
+
+# LDB        0010 dest 1000 src
+:LDB Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0x8 & Rsrc {
+	Rdest = sext(*:1 Rsrc);
+}
+
+# LDB        1010 dest 1000 src | disp16
+:LDB Rdest, "@("disp16, Rsrc")" is op1=0xA & Rdest & op2=0x8 & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	Rdest = sext(*:1 address);
+}
+
+:LDB Rdest, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0x8 & Rsrc=13; FpByte {
+	Rdest = sext(FpByte);
+}
+
+# LDH        0010 dest 1010 src
+:LDH Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xA & Rsrc {
+	Rdest = sext(*:2 Rsrc);
+}
+
+# LDH        1010 dest 1010 src | disp16
+:LDH Rdest, "@("disp16, Rsrc")" is op1=0xA & Rdest & op2=0xA & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	Rdest = sext(*:2 address);
+}
+
+:LDH Rdest, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0xA & Rsrc=13; FpHalf {
+	Rdest = sext(FpHalf);
+}
+
+# LDI        0110 dest imm8
+:LDI Rdest, "#"simm8 is op1=0x6 & Rdest & simm8 {
+	Rdest = simm8;
+}
+
+# LDI        1001 dest 1111 0000 | imm16
+:LDI Rdest, "#"simm16 is op1=0x9 & Rdest & subcode8=0xF0; simm16 {
+	Rdest = simm16;
+}
+
+# LDUB       0010 dest 1001 src
+:LDUB Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0x9 & Rsrc {
+	Rdest = zext(*:1 Rsrc);
+}
+
+# LDUB       1010 dest 1001 src | disp16
+:LDUB Rdest, "@("disp16, Rsrc")" is op1=0xA & Rdest & op2=0x9 & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	Rdest = zext(*:1 address);
+}
+
+:LDUB Rdest, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0x9 & Rsrc=13; FpByte {
+	Rdest = zext(FpByte);
+}
+
+# LDUH       0010 dest 1011 src
+:LDUH Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xB & Rsrc {
+	Rdest = zext(*:2 Rsrc);
+}
+
+# LDUH       1010 dest 1011 src | disp16
+:LDUH Rdest, "@("disp16, Rsrc")" is op1=0xA & Rdest & op2=0xB & Rsrc; disp16 {
+	local address:4 = Rsrc + disp16;
+	Rdest = zext(*:2 address);
+}
+
+:LDUH Rdest, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0xB & Rsrc=13; FpHalf {
+	Rdest = zext(FpHalf);
+}
+
+# LOCK       0010 dest 1101 src
+:LOCK Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xD & Rsrc {
+	LOCK = 1;
+	Rdest = *:4 Rsrc;
+}
+
+# MACHI      0011 src1 0100 src2
+:MACHI Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x4 & Rsrc2 {
+	ACC = ACC + sext(Rsrc1 & 0xFFFF0000) * sext(Rsrc2 s>> 16);
+	signExtendAccumulator();
+}
+
+# MACLO      0011 src1 0101 src2
+:MACLO Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x5 & Rsrc2 {
+	ACC = ACC + sext(Rsrc1 << 16) * sext(Rsrc2:2);
+	signExtendAccumulator();
+}
+
+# MACWHI     0011 src1 0110 src2
+:MACWHI Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x6 & Rsrc2 {
+	ACC = ACC + sext(Rsrc1) * sext(Rsrc2 s>> 16);
+	signExtendAccumulator();
+}
+
+# MACWLO     0011 src1 0111 src2
+:MACWLO Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x7 & Rsrc2 {
+	ACC = ACC + sext(Rsrc1) * sext(Rsrc2:2);
+	signExtendAccumulator();
+}
+
+# MUL        0001 dest 0110 src
+:MUL Rdest, Rsrc is op1=0x1 & Rdest & op2=0x6 & Rsrc {
+	Rdest = Rdest * Rsrc;
+}
+
+# MULHI      0011 src1 0000 src2
+:MULHI Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x0 & Rsrc2 {
+	ACC = sext(Rsrc1 & 0xFFFF0000) * sext(Rsrc2 s>> 16);
+	signExtendAccumulator();
+}
+
+# MULLO      0011 src1 0001 src2
+:MULLO Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x1 & Rsrc2 {
+	ACC = sext(Rsrc1 << 16) * sext(Rsrc2:2);
+	signExtendAccumulator();
+}
+
+# MULWHI     0011 src1 0010 src2
+:MULWHI Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x2 & Rsrc2 {
+	ACC = sext(Rsrc1) * sext(Rsrc2 s>> 16);
+	signExtendAccumulator();
+}
+
+# MULWLO     0011 src1 0011 src2
+:MULWLO Rsrc1, Rsrc2 is op1=0x3 & Rsrc1 & op2=0x3 & Rsrc2 {
+	ACC = sext(Rsrc1) * sext(Rsrc2:2);
+	signExtendAccumulator();
+}
+
+# MV         0001 dest 1000 src
+:MV Rdest, Rsrc is op1=0x1 & Rdest & op2=0x8 & Rsrc {
+	Rdest = Rsrc;
+}
+
+# MVFACHI    0101 dest 1111 0000
+:MVFACHI Rdest is op1=0x5 & Rdest & subcode8=0xF0 {
+	Rdest = ACCH;
+}
+
+# MVFACLO    0101 dest 1111 0001
+:MVFACLO Rdest is op1=0x5 & Rdest & subcode8=0xF1 {
+	Rdest = ACCL;
+}
+
+# MVFACMI    0101 dest 1111 0010
+:MVFACMI Rdest is op1=0x5 & Rdest & subcode8=0xF2 {
+	local middle:8 = ACC >> 16;
+	Rdest = middle:4;
+}
+
+# MVFC       0001 dest 1001 src
+:MVFC Rdest, CRsrc is op1=0x1 & Rdest & op2=0x9 & CRsrc {
+	Rdest = CRsrc;
+}
+
+:MVFC Rdest, "PSW" is op1=0x1 & Rdest & op2=0x9 & CRsrc=0 {
+	Rdest = PSW | zext(C);
+}
+
+:MVFC Rdest, "CBR" is op1=0x1 & Rdest & op2=0x9 & CRsrc=1 {
+	Rdest = zext(C);
+}
+
+# MVTACHI    0101 src 0111 0000
+:MVTACHI Rsrc1 is op1=0x5 & Rsrc1 & subcode8=0x70 {
+	ACCH = Rsrc1;
+	signExtendAccumulator();
+}
+
+# MVTACLO    0101 src 0111 0001
+:MVTACLO Rsrc1 is op1=0x5 & Rsrc1 & subcode8=0x71 {
+	ACCL = Rsrc1;
+}
+
+# MVTC       0001 dest 1010 src
+:MVTC Rsrc, CRdest is op1=0x1 & CRdest & op2=0xA & Rsrc {
+	CRdest = Rsrc;
+}
+
+:MVTC Rsrc, "PSW" is op1=0x1 & CRdest=0 & op2=0xA & Rsrc {
+	C = ((Rsrc & 1) != 0);
+	PSW = Rsrc & $(PSW_DEFINED_BITS);
+}
+
+# CBR is read-only.
+:MVTC Rsrc, "CBR" is op1=0x1 & CRdest=1 & op2=0xA & Rsrc {
+}
+
+# NEG        0000 dest 0011 src
+:NEG Rdest, Rsrc is op1=0x0 & Rdest & op2=0x3 & Rsrc {
+	Rdest = -Rsrc;
+}
+
+# NOP        0111 0000 0000 0000, or 1111 0000 0000 0000 as the second half of a word
+:NOP is opcode8=0x70 & subcode8=0x00 {
+}
+
+:NOP is opcode8=0xF0 & subcode8=0x00 {
+}
+
+# NOT        0000 dest 1011 src
+:NOT Rdest, Rsrc is op1=0x0 & Rdest & op2=0xB & Rsrc {
+	Rdest = ~Rsrc;
+}
+
+# OR         0000 dest 1110 src
+:OR Rdest, Rsrc is op1=0x0 & Rdest & op2=0xE & Rsrc {
+	Rdest = Rdest | Rsrc;
+}
+
+# OR3        1000 dest 1110 src | imm16
+:OR3 Rdest, Rsrc, "#"imm16 is op1=0x8 & Rdest & op2=0xE & Rsrc; imm16 {
+	Rdest = Rsrc | imm16;
+}
+
+# RAC        0101 0000 1001 0000
+:RAC is opcode8=0x50 & subcode8=0x90 {
+	local rounded:8 = (ACC << 1) + 0x0000000000008000;
+	ACC = rounded & 0xFFFFFFFFFFFF0000;
+	if (rounded s<= 0x00007FFFFFFF0000) goto <checkLow>;
+	ACC = 0x00007FFFFFFF0000;
+	<checkLow>
+	if (rounded s>= 0xFFFF800000000000) goto <done>;
+	ACC = 0xFFFF800000000000;
+	<done>
+}
+
+# RACH       0101 0000 1000 0000
+:RACH is opcode8=0x50 & subcode8=0x80 {
+	local rounded:8 = (ACC << 1) + 0x0000000080000000;
+	ACC = rounded & 0xFFFFFFFF00000000;
+	if (rounded s<= 0x00007FFF00000000) goto <checkLow>;
+	ACC = 0x00007FFF00000000;
+	<checkLow>
+	if (rounded s>= 0xFFFF800000000000) goto <done>;
+	ACC = 0xFFFF800000000000;
+	<done>
+}
+
+# REM        1001 dest 0010 src | 0000 0000 0000 0000
+:REM Rdest, Rsrc is op1=0x9 & Rdest & op2=0x2 & Rsrc; imm16=0 {
+	Rdest = Rdest s% Rsrc;
+}
+
+# REMU       1001 dest 0011 src | 0000 0000 0000 0000
+:REMU Rdest, Rsrc is op1=0x9 & Rdest & op2=0x3 & Rsrc; imm16=0 {
+	Rdest = Rdest % Rsrc;
+}
+
+# RTE        0001 0000 1101 0110
+:RTE^PaddingNop is opcode8=0x10 & subcode8=0xD6; PaddingNop {
+	local target:4 = BPC & 0xFFFFFFFC;
+	local restoredModes:4 = (PSW >> 8) & ($(PSW_SM) | $(PSW_IE));
+	C = ((PSW & $(PSW_BC)) != 0);
+	PSW = (PSW & ($(PSW_BSM) | $(PSW_BIE) | $(PSW_BC))) | restoredModes;
+	return [target];
+}
+
+# SETH       1101 dest 1100 0000 | imm16
+:SETH Rdest, "#"imm16 is op1=0xD & Rdest & subcode8=0xC0; imm16 {
+	Rdest = imm16 << 16;
+}
+
+# SETPSW     0111 0001 imm8
+:SETPSW "#"imm8 is opcode8=0x71 & imm8 {
+	local set:4 = imm8;
+	PSW = PSW | (set & ($(PSW_SM) | $(PSW_IE)));
+	C = C || ((set & 1) != 0);
+}
+
+# SLL        0001 dest 0100 src
+:SLL Rdest, Rsrc is op1=0x1 & Rdest & op2=0x4 & Rsrc {
+	Rdest = Rdest << (Rsrc & 31);
+}
+
+# SLL3       1001 dest 1100 src | imm16
+:SLL3 Rdest, Rsrc, "#"imm16 is op1=0x9 & Rdest & op2=0xC & Rsrc; imm16 {
+	Rdest = Rsrc << (imm16 & 31);
+}
+
+# SLLI       0101 dest 010 imm5
+:SLLI Rdest, "#"imm5 is op1=0x5 & Rdest & shiftop=2 & imm5 {
+	Rdest = Rdest << imm5;
+}
+
+# SRA        0001 dest 0010 src
+:SRA Rdest, Rsrc is op1=0x1 & Rdest & op2=0x2 & Rsrc {
+	Rdest = Rdest s>> (Rsrc & 31);
+}
+
+# SRA3       1001 dest 1010 src | imm16
+:SRA3 Rdest, Rsrc, "#"imm16 is op1=0x9 & Rdest & op2=0xA & Rsrc; imm16 {
+	Rdest = Rsrc s>> (imm16 & 31);
+}
+
+# SRAI       0101 dest 001 imm5
+:SRAI Rdest, "#"imm5 is op1=0x5 & Rdest & shiftop=1 & imm5 {
+	Rdest = Rdest s>> imm5;
+}
+
+# SRL        0001 dest 0000 src
+:SRL Rdest, Rsrc is op1=0x1 & Rdest & op2=0x0 & Rsrc {
+	Rdest = Rdest >> (Rsrc & 31);
+}
+
+# SRL3       1001 dest 1000 src | imm16
+:SRL3 Rdest, Rsrc, "#"imm16 is op1=0x9 & Rdest & op2=0x8 & Rsrc; imm16 {
+	Rdest = Rsrc >> (imm16 & 31);
+}
+
+# SRLI       0101 dest 000 imm5
+:SRLI Rdest, "#"imm5 is op1=0x5 & Rdest & shiftop=0 & imm5 {
+	Rdest = Rdest >> imm5;
+}
+
+# ST         0010 src1 0100 src2
+:ST Rsrc1, "@"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x4 & Rsrc2 {
+	*:4 Rsrc2 = Rsrc1;
+}
+
+# ST         0010 src1 0110 src2
+:ST Rsrc1, "@+"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x6 & Rsrc2 {
+	local value:4 = Rsrc1;
+	Rsrc2 = Rsrc2 + 4;
+	*:4 Rsrc2 = value;
+}
+
+# ST         0010 src1 0111 src2
+:ST Rsrc1, "@-"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x7 & Rsrc2 {
+	local value:4 = Rsrc1;
+	Rsrc2 = Rsrc2 - 4;
+	*:4 Rsrc2 = value;
+}
+
+# ST Rsrc1,@-SP is the stack push.
+:PUSH Rsrc1 is op1=0x2 & Rsrc1 & subcode8=0x7F {
+	local value:4 = Rsrc1;
+	SP = SP - 4;
+	*:4 SP = value;
+}
+
+# ST         1010 src1 0100 src2 | disp16
+:ST Rsrc1, "@("disp16, Rsrc2")" is op1=0xA & Rsrc1 & op2=0x4 & Rsrc2; disp16 {
+	local address:4 = Rsrc2 + disp16;
+	*:4 address = Rsrc1;
+}
+
+:ST Rsrc1, "@fp("FpWord")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x4 & Rsrc2=13; FpWord {
+	FpWord = Rsrc1;
+}
+
+# STB        0010 src1 0000 src2
+:STB Rsrc1, "@"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x0 & Rsrc2 {
+	*:1 Rsrc2 = Rsrc1:1;
+}
+
+# STB        1010 src1 0000 src2 | disp16
+:STB Rsrc1, "@("disp16, Rsrc2")" is op1=0xA & Rsrc1 & op2=0x0 & Rsrc2; disp16 {
+	local address:4 = Rsrc2 + disp16;
+	*:1 address = Rsrc1:1;
+}
+
+:STB Rsrc1, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x0 & Rsrc2=13; FpByte {
+	FpByte = Rsrc1:1;
+}
+
+# STH        0010 src1 0010 src2
+:STH Rsrc1, "@"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x2 & Rsrc2 {
+	*:2 Rsrc2 = Rsrc1:2;
+}
+
+# STH        0010 src1 0011 src2
+:STH Rsrc1, "@"Rsrc2"+" is op1=0x2 & Rsrc1 & op2=0x3 & Rsrc2 {
+	local value:2 = Rsrc1:2;
+	*:2 Rsrc2 = value;
+	Rsrc2 = Rsrc2 + 2;
+}
+
+# STH        1010 src1 0010 src2 | disp16
+:STH Rsrc1, "@("disp16, Rsrc2")" is op1=0xA & Rsrc1 & op2=0x2 & Rsrc2; disp16 {
+	local address:4 = Rsrc2 + disp16;
+	*:2 address = Rsrc1:2;
+}
+
+:STH Rsrc1, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x2 & Rsrc2=13; FpHalf {
+	FpHalf = Rsrc1:2;
+}
+
+# SUB        0000 dest 0010 src
+:SUB Rdest, Rsrc is op1=0x0 & Rdest & op2=0x2 & Rsrc {
+	Rdest = Rdest - Rsrc;
+}
+
+# SUBV       0000 dest 0000 src
+:SUBV Rdest, Rsrc is op1=0x0 & Rdest & op2=0x0 & Rsrc {
+	C = sborrow(Rdest, Rsrc);
+	Rdest = Rdest - Rsrc;
+}
+
+# SUBX       0000 dest 0001 src
+:SUBX Rdest, Rsrc is op1=0x0 & Rdest & op2=0x1 & Rsrc {
+	local borrowIn:4 = zext(C);
+	local difference:4 = Rdest - Rsrc;
+	C = (Rdest < Rsrc) || (difference < borrowIn);
+	Rdest = difference - borrowIn;
+}
+
+# TRAP       0001 0000 1111 imm4
+:TRAP "#"imm4 is opcode8=0x10 & op2=0xF & imm4 & TrapVector & ReturnAddress {
+	local savedModes:4 = (PSW & ($(PSW_SM) | $(PSW_IE))) << 8;
+	local savedCondition:4 = zext(C) << 8;
+	BPC = ReturnAddress;
+	PSW = (PSW & $(PSW_SM)) | savedModes | savedCondition;
+	C = 0;
+	call TrapVector;
+}
+
+# UNLOCK     0010 src1 0101 src2
+:UNLOCK Rsrc1, "@"Rsrc2 is op1=0x2 & Rsrc1 & op2=0x5 & Rsrc2 {
+	if (LOCK == 0) goto <unlocked>;
+	*:4 Rsrc2 = Rsrc1;
+	<unlocked>
+	LOCK = 0;
+}
+
+# XOR        0000 dest 1101 src
+:XOR Rdest, Rsrc is op1=0x0 & Rdest & op2=0xD & Rsrc {
+	Rdest = Rdest ^ Rsrc;
+}
+
+# XOR3       1000 dest 1101 src | imm16
+:XOR3 Rdest, Rsrc, "#"imm16 is op1=0x8 & Rdest & op2=0xD & Rsrc; imm16 {
+	Rdest = Rsrc ^ imm16;
+}

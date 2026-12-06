@@ -1,0 +1,170 @@
+# Renesas M32R-FPU core: registers, instruction fields and operands.
+#
+# Reference: M32R-FPU Software Manual (Renesas, REJ09B0112).
+#
+# An instruction is 16 or 32 bits long. A 32-bit word holds either one 32-bit instruction or two
+# 16-bit instructions. Bits are numbered here as SLEIGH does, bit 0 = least significant; the
+# manual numbers them from the most significant bit.
+#
+# Not modelled:
+#   - R15 is not switched between SPI and SPU when the stack mode bit (SM) changes.
+#   - Division by zero and out-of-range float conversions follow p-code, not the manual.
+#   - The floating-point instructions do not update FPSR and raise no exception.
+
+define alignment=2;
+
+define space mem      type=ram_space      size=4 default;
+define space register type=register_space size=4;
+
+# General registers. R13 is named FP and R15 SP; R14 holds the return address.
+define register offset=0x000 size=4
+	[ R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 FP R14 SP ];
+
+# Control registers and the program counter. PSW holds every bit of CR0 except the condition
+# bit, which is the register C: bit 0 of PSW is always zero here. CR1 (CBR) has no storage of
+# its own, it reads as C.
+define register offset=0x040 size=4 [ PSW SPI SPU BPC FPSR PC ];
+
+# The condition bit, and the bus lock bit set by LOCK and cleared by UNLOCK.
+define register offset=0x080 size=1 [ C LOCK ];
+
+# 56-bit accumulator, kept sign-extended to 64 bits.
+define register offset=0x100 size=8 [ ACC ];
+define register offset=0x100 size=4 [ ACCH ACCL ];
+
+define register offset=0x200 size=8 [ contextreg ];
+
+# PSW bits.
+@define PSW_IE           "0x00000040"
+@define PSW_SM           "0x00000080"
+@define PSW_BC           "0x00000100"
+@define PSW_BIE          "0x00004000"
+@define PSW_BSM          "0x00008000"
+@define PSW_DEFINED_BITS "0x0000C1C0"
+
+# ---------------------------------------------------------------------------------------------
+# Context
+# ---------------------------------------------------------------------------------------------
+
+# Programs that keep a fixed data base address in FP for their whole run can have FP-relative
+# operands shown and resolved as absolute addresses. fp_base_valid enables this; fp_base is the
+# value FP holds.
+define context contextreg
+	fp_base       = (0,31) noflow
+	fp_base_valid = (32,32) noflow
+;
+
+# ---------------------------------------------------------------------------------------------
+# Instruction fields
+# ---------------------------------------------------------------------------------------------
+
+# A 16-bit instruction, or the first half of a 32-bit one.
+define token instr16 (16)
+	op1      = (12,15)
+	op2      = (4,7)
+	opcode8  = (8,15)
+	subcode8 = (0,7)
+	Rdest    = (8,11)
+	Rsrc1    = (8,11)
+	Rsrc     = (0,3)
+	Rsrc2    = (0,3)
+	CRdest   = (8,11)
+	CRsrc    = (0,3)
+	bitop    = (11,11)
+	bitpos   = (8,10)
+	shiftop  = (5,7)
+	imm5     = (0,4)
+	imm4     = (0,3)
+	imm8     = (0,7)
+	simm8    = (0,7) signed
+	disp8    = (0,7) signed
+;
+
+# The second half of a 32-bit instruction.
+define token ext16 (16)
+	imm16    = (0,15)
+	simm16   = (0,15) signed
+	disp16   = (0,15) signed
+	fop1     = (12,15)
+	fRdest   = (8,11)
+	fsubcode = (0,7)
+;
+
+# A 32-bit instruction with a 24-bit operand.
+define token instr32 (32)
+	opcode8w = (24,31)
+	op1w     = (28,31)
+	Rdestw   = (24,27)
+	imm24    = (0,23)
+	disp24   = (0,23) signed
+;
+
+attach variables [ Rdest Rsrc1 Rsrc Rsrc2 fRdest Rdestw ]
+	[ R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 FP R14 SP ];
+
+# CR0 (PSW) and CR1 (CBR) have constructors of their own; CR4 and CR5 do not exist.
+attach variables [ CRdest CRsrc ]
+	[ _ _ SPI SPU _ _ BPC FPSR _ _ _ _ _ _ _ _ ];
+
+# ---------------------------------------------------------------------------------------------
+# Operands
+# ---------------------------------------------------------------------------------------------
+
+# Branch targets are relative to the address of the word that holds the instruction.
+Target8: target is disp8 [ target = (inst_start & 0xFFFFFFFC) + (disp8 << 2); ] {
+	export *:4 target;
+}
+
+Target16: target is disp16 [ target = (inst_start & 0xFFFFFFFC) + (disp16 << 2); ] {
+	export *:4 target;
+}
+
+Target24: target is disp24 [ target = (inst_start & 0xFFFFFFFC) + (disp24 << 2); ] {
+	export *:4 target;
+}
+
+# The entry of trap n in the EIT vector table.
+TrapVector: vector is imm4 [ vector = 0x40 + (imm4 << 2); ] {
+	export *:4 vector;
+}
+
+# The address BL, JL and TRAP return to: the word after the one that holds the instruction.
+ReturnAddress: is epsilon {
+	local address:4 = (inst_start & 0xFFFFFFFC) + 4;
+	export address;
+}
+
+# FP-relative operands as absolute locations of 1, 2 and 4 bytes.
+FpByte: address is disp16 [ address = disp16 + fp_base; ] {
+	export *:1 address;
+}
+
+FpHalf: address is disp16 [ address = disp16 + fp_base; ] {
+	export *:2 address;
+}
+
+FpWord: address is disp16 [ address = disp16 + fp_base; ] {
+	export *:4 address;
+}
+
+# Bit instructions number the bits of a byte from the most significant one.
+BitMask: "#"bitpos is bitpos {
+	local mask:1 = 0x80 >> bitpos;
+	export mask;
+}
+
+# The padding NOP that fills the second half of a word after a 16-bit instruction. Instructions
+# that end the flow take it along, so that it does not stay behind as unreachable code.
+PaddingNop: " | NOP" is imm16=0xF000 {
+}
+
+PaddingNop: is epsilon {
+}
+
+# ---------------------------------------------------------------------------------------------
+# Shared semantics
+# ---------------------------------------------------------------------------------------------
+
+macro signExtendAccumulator() {
+	ACC = (ACC << 8) s>> 8;
+}

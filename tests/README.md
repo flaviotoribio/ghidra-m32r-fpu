@@ -30,10 +30,33 @@ tools/harness.sh run candidate v2 example-32176 nodecomp
 # 3. look at the numbers, compare two results
 tools/harness.sh summary candidate/v2
 tools/harness.sh diff reference/v2 candidate/v2
+
+# 4. decode the exact instructions of a reference result with another module, then compare
+#    them one by one
+tools/harness.sh replay reference/v2 candidate v2
+java tools/PcodeDiff.java local/harness/out/reference/v2 local/harness/out/candidate/v2
+```
+
+```bash
+# 5. run the emulator tests of tests/instructions.tsv
+tools/harness.sh test candidate v2
 ```
 
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME`
 override the Ghidra and JDK locations.
+
+Every run sets the FP base of the ROM (the `fp` column of the corpus) before disassembly, with
+`tools/ghidra_scripts/SetFpBase.java`.
+
+## Two kinds of comparison
+
+| Comparison | What it shows |
+|---|---|
+| `run` + `diff` | the effect on a whole analysis: functions found, disassembly, decompiled C. Small changes in one instruction can move many lines, because analysis follows the code. |
+| `replay` + `PcodeDiff` | the change itself: the same instructions, at the same addresses, decoded by both modules and compared by text and by p-code, grouped by mnemonic. |
+
+A change to the instruction definitions is reviewed with `replay` first. Every group `PcodeDiff`
+reports must be an intended change.
 
 ## Result files per ROM
 
@@ -42,6 +65,7 @@ override the Ghidra and JDK locations.
 | `summary.txt` | language, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
 | `funcs.txt` | entry address, body size, name of every function |
 | `disasm.txt` | address, bytes and text of every instruction |
+| `pcode.txt` | address, bytes, text and p-code of every instruction, tab-separated |
 | `decomp.c` | decompiled C of every function, in address order |
 | `errors.txt` | address, bytes and message of every error bookmark (words that failed to decode) |
 | `ghidra.log` | the headless log |
@@ -56,3 +80,9 @@ Prints, from the results of a run: how often each instruction occurs per ROM, wh
 the manual never occur, and the words that failed to decode with the accumulator or FPU instruction
 their bits would match. A failed word inside a pointer table is data that was reached as code, not a
 missing instruction.
+
+## Emulator tests
+
+`tests/instructions.tsv` holds one case per line: a short instruction sequence, the state before
+and the state expected after, computed by hand from the manual. `harness.sh test` runs them in
+Ghidra's p-code emulator and prints the failures and a count. They need no ROM.

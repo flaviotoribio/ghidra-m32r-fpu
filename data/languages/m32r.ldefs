@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<language_definitions>
+	<language processor="m32r"
+	          endian="big"
+	          size="32"
+	          variant="v2"
+	          version="1.0"
+	          slafile="m32r.sla"
+	          processorspec="m32r.pspec"
+	          id="m32r:BE:32:v2">
+		<description>Renesas M32R-FPU</description>
+		<compiler name="mitsu (arguments in R0-R3)" spec="m32r_mitsu.cspec" id="mitsu"/>
+	</language>
+</language_definitions>

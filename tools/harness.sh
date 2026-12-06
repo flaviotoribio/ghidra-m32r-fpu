@@ -14,6 +14,8 @@ readonly SHARED_PROFILES_FILE="$REPO_DIR/tests/profiles.tsv"
 readonly GHIDRA_DIR="${GHIDRA_INSTALL:-/opt/homebrew/opt/ghidra/libexec}"
 readonly PARALLEL_JOBS="${JOBS:-3}"
 readonly RESULT_FILES="funcs.txt disasm.txt decomp.c"
+readonly INSTRUCTION_TESTS_FILE="$REPO_DIR/tests/instructions.tsv"
+readonly TEST_RUN_NAME="instruction-tests"
 
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}"
 
@@ -22,6 +24,8 @@ usage() {
 		usage:
 		  harness.sh snapshot <set> <extension-dir>...
 		  harness.sh run <set> <profile> [rom] [nodecomp]
+		  harness.sh replay <reference set>/<profile> <set> <profile> [rom]
+		  harness.sh test <set> <profile>
 		  harness.sh summary <set>/<profile>
 		  harness.sh diff <set>/<profile> <set>/<profile>
 	USAGE
@@ -73,52 +77,85 @@ snapshot_module_set() { # <set> <extension-dir>...
 	mkdir -p "$set_dir"
 	for extension_dir in "$@"; do
 		[ -d "$extension_dir" ] || fail "not a directory: $extension_dir"
+		extension_dir="$(cd "$extension_dir" && pwd)"
 		# Ghidra rejects symlinked language files, so copy instead
-		rsync -a --exclude '*.lock' --exclude 'build/' --exclude 'src/' --exclude '.git/' \
+		rsync -a --exclude '*.lock' --exclude '.git/' --exclude 'local/' --exclude 'build/' \
+			--exclude 'src/' --exclude 'tools/' --exclude 'tests/' --exclude 'docs/' \
 			"$extension_dir/" "$set_dir/$(basename "$extension_dir")/"
 	done
 	echo "module set '$(basename "$set_dir")': $(ls "$set_dir" | tr '\n' ' ')"
 }
 
-analyze_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <dump mode>
-	local set="$1" profile="$2" rom="$3" fp="$4" mcu="$5" rom_path="$6" dump_mode="$7"
-	local language_row language compiler result_dir project_dir settings_dir cache_dir
-
-	language_row="$(find_language "$profile" "$fp" "$mcu")"
+# Sets language, compiler, result_dir, project_dir, settings_dir and cache_dir for one ROM.
+# Returns 1 when the profile has no language for it.
+prepare_rom() { # <set> <profile> <rom name> <fp> <mcu>
+	local language_row
+	language_row="$(find_language "$2" "$4" "$5")"
 	if [ -z "$language_row" ]; then
-		echo "SKIP $rom: profile '$profile' has no row for fp $fp / mcu $mcu"
-		return 0
+		echo "SKIP $3: profile '$2' has no row for fp $4 / mcu $5"
+		return 1
 	fi
 	language="${language_row%%	*}"
 	compiler="${language_row##*	}"
-
-	result_dir="$RESULTS_DIR/$set/$profile/$rom"
-	project_dir="$WORK_DIR/proj/$set-$profile-$rom"
-	cache_dir="$WORK_DIR/cache/$set-$profile-$rom"
-	settings_dir="$WORK_DIR/xdg/$set"
+	result_dir="$RESULTS_DIR/$1/$2/$3"
+	project_dir="$WORK_DIR/proj/$1-$2-$3"
+	cache_dir="$WORK_DIR/cache/$1-$2-$3"
+	settings_dir="$WORK_DIR/xdg/$1"
 	rm -rf "$result_dir" "$project_dir"
 	mkdir -p "$result_dir" "$project_dir"
-	install_module_set "$set" "$settings_dir"
+	install_module_set "$1" "$settings_dir"
+}
+
+# Imports the ROM into a throw-away project and runs the given post-script on it.
+run_headless() { # <rom path> <fp> <analysis option or ""> <post-script> <post-script argument>...
+	local rom_path="$1" fp="$2" analysis_option="$3"
+	shift 3
+	# shellcheck disable=SC2086
+	XDG_CONFIG_HOME="$settings_dir" XDG_CACHE_HOME="$cache_dir" \
+		"$GHIDRA_DIR/support/analyzeHeadless" "$project_dir" harness \
+		-import "$rom_path" -loader BinaryLoader \
+		-processor "$language" -cspec "$compiler" $analysis_option \
+		-scriptPath "$SCRIPTS_DIR" -preScript SetFpBase.java "$fp" -postScript "$@" \
+		-deleteProject > "$result_dir/ghidra.log" 2>&1 || true
+	rm -rf "$project_dir" "$cache_dir"
+}
+
+analyze_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <dump mode>
+	local rom="$3" fp="$4" rom_path="$6" dump_mode="$7"
+	local language compiler result_dir project_dir settings_dir cache_dir
+	prepare_rom "$1" "$2" "$rom" "$fp" "$5" || return 0
 
 	if [ ! -f "$rom_path" ]; then
 		echo "FAIL $rom: ROM not found: $rom_path"
 		return 1
 	fi
-
 	# shellcheck disable=SC2086
-	XDG_CONFIG_HOME="$settings_dir" XDG_CACHE_HOME="$cache_dir" \
-		"$GHIDRA_DIR/support/analyzeHeadless" "$project_dir" harness \
-		-import "$rom_path" -loader BinaryLoader \
-		-processor "$language" -cspec "$compiler" \
-		-scriptPath "$SCRIPTS_DIR" -postScript HarnessDump.java "$result_dir" $dump_mode \
-		-deleteProject > "$result_dir/ghidra.log" 2>&1 || true
-	rm -rf "$project_dir" "$cache_dir"
+	run_headless "$rom_path" "$fp" "" HarnessDump.java "$result_dir" $dump_mode
 
 	if [ ! -f "$result_dir/summary.txt" ]; then
 		echo "FAIL $rom  $language  (see $result_dir/ghidra.log)"
 		return 1
 	fi
 	echo "OK   $rom  $language  $(summary_value "$result_dir/summary.txt" functions) functions"
+}
+
+# Decodes the instructions of a reference result with another language, without analysis.
+replay_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <reference results>
+	local rom="$3" fp="$4" rom_path="$6" reference_file="$7/$3/pcode.txt"
+	local language compiler result_dir project_dir settings_dir cache_dir
+	prepare_rom "$1" "$2" "$rom" "$fp" "$5" || return 0
+
+	if [ ! -f "$reference_file" ]; then
+		echo "FAIL $rom: no reference $reference_file"
+		return 1
+	fi
+	run_headless "$rom_path" "$fp" "-noanalysis" ReplayInstructions.java "$reference_file" "$result_dir"
+
+	if [ ! -s "$result_dir/pcode.txt" ]; then
+		echo "FAIL $rom  $language  (see $result_dir/ghidra.log)"
+		return 1
+	fi
+	echo "OK   $rom  $language  $(wc -l < "$result_dir/pcode.txt" | tr -d ' ') instructions replayed"
 }
 
 wait_for_jobs() { # <pid>...
@@ -129,13 +166,26 @@ wait_for_jobs() { # <pid>...
 	return $failed
 }
 
-run_corpus() { # <set> <profile> [rom] [nodecomp]
-	[ $# -ge 2 ] || usage
-	local set="$1" profile="$2" only_rom="${3:-}" dump_mode="${4:-}"
-	if [ "$only_rom" = "nodecomp" ]; then
-		dump_mode="nodecomp"
-		only_rom=""
-	fi
+# Runs the emulator tests with the language a profile gives for any ROM.
+test_instructions() { # <set> <profile>
+	[ $# -eq 2 ] || usage
+	[ -d "$MODULE_SETS_DIR/$1" ] || fail "no module set '$1' (create it with: snapshot)"
+	local language compiler result_dir project_dir settings_dir cache_dir
+	prepare_rom "$1" "$2" "$TEST_RUN_NAME" "*" "*" || fail "profile '$2' has no row for any ROM"
+
+	local blank_image="$WORK_DIR/blank.bin" report="$result_dir/report.txt"
+	head -c 4096 /dev/zero > "$blank_image"
+	run_headless "$blank_image" 0 "-noanalysis" InstructionTests.java "$INSTRUCTION_TESTS_FILE" "$report"
+
+	[ -s "$report" ] || fail "the tests did not run (see $result_dir/ghidra.log)"
+	grep '^FAIL' "$report" || true
+	tail -1 "$report"
+	! grep -q '^FAIL' "$report"
+}
+
+# Runs a job for every ROM of the corpus (or one ROM), a few in parallel.
+for_each_rom() { # <only this rom or ""> <job> <set> <profile> <extra job argument>
+	local only_rom="$1" job="$2" set="$3" profile="$4" extra="$5"
 	[ -d "$MODULE_SETS_DIR/$set" ] || fail "no module set '$set' (create it with: snapshot)"
 	[ -f "$CORPUS_FILE" ] || fail "no corpus file $CORPUS_FILE (see tests/corpus.example.tsv)"
 
@@ -145,7 +195,7 @@ run_corpus() { # <set> <profile> [rom] [nodecomp]
 		case "$rom" in '' | \#*) continue ;; esac
 		[ -z "$only_rom" ] || [ "$only_rom" = "$rom" ] || continue
 
-		analyze_rom "$set" "$profile" "$rom" "$fp" "$mcu" "$rom_path" "$dump_mode" &
+		"$job" "$set" "$profile" "$rom" "$fp" "$mcu" "$rom_path" "$extra" &
 		job_pids+=("$!")
 		started=$((started + 1))
 		if [ "${#job_pids[@]}" -ge "$PARALLEL_JOBS" ]; then
@@ -157,6 +207,23 @@ run_corpus() { # <set> <profile> [rom] [nodecomp]
 
 	[ "$started" -gt 0 ] || fail "no ROM matched"
 	return $failed
+}
+
+run_corpus() { # <set> <profile> [rom] [nodecomp]
+	[ $# -ge 2 ] || usage
+	local only_rom="${3:-}" dump_mode="${4:-}"
+	if [ "$only_rom" = "nodecomp" ]; then
+		dump_mode="nodecomp"
+		only_rom=""
+	fi
+	for_each_rom "$only_rom" analyze_rom "$1" "$2" "$dump_mode"
+}
+
+replay_corpus() { # <reference set>/<profile> <set> <profile> [rom]
+	[ $# -ge 3 ] || usage
+	local reference_results="$RESULTS_DIR/$1"
+	[ -d "$reference_results" ] || fail "no results in $reference_results"
+	for_each_rom "${4:-}" replay_rom "$2" "$3" "$reference_results"
 }
 
 print_summary() { # <set>/<profile>
@@ -216,6 +283,8 @@ command="${1:-}"
 case "$command" in
 	snapshot) snapshot_module_set "$@" ;;
 	run) run_corpus "$@" ;;
+	replay) replay_corpus "$@" ;;
+	test) test_instructions "$@" ;;
 	summary) print_summary "$@" ;;
 	diff) compare_results "$@" ;;
 	*) usage ;;

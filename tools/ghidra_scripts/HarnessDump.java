@@ -64,12 +64,14 @@ public class HarnessDump extends GhidraScript {
 		return new PrintWriter(new File(outputDirectory, name), StandardCharsets.UTF_8);
 	}
 
-	private void writeDisassembly() throws IOException {
-		try (PrintWriter out = createOutputFile("disasm.txt")) {
+	private void writeDisassembly() throws IOException, MemoryAccessException {
+		try (PrintWriter disassembly = createOutputFile("disasm.txt");
+				PrintWriter pcode = createOutputFile("pcode.txt")) {
 			for (Instruction instruction : listing.getInstructions(true)) {
 				countInstruction(instruction);
-				out.printf("%s  %-8s  %s%n", instruction.getAddress(), toHex(instruction),
-					instruction);
+				disassembly.printf("%s  %-8s  %s%n", instruction.getAddress(),
+					PcodeText.toHex(instruction.getBytes()), instruction);
+				pcode.println(PcodeText.describe(instruction));
 			}
 		}
 	}
@@ -80,19 +82,6 @@ public class HarnessDump extends GhidraScript {
 		if (getFunctionContaining(instruction.getAddress()) == null) {
 			orphanInstructionCount++;
 			orphanCodeBytes += instruction.getLength();
-		}
-	}
-
-	private static String toHex(Instruction instruction) throws IOException {
-		try {
-			StringBuilder hex = new StringBuilder();
-			for (byte value : instruction.getBytes()) {
-				hex.append(String.format("%02x", value & 0xff));
-			}
-			return hex.toString();
-		}
-		catch (MemoryAccessException e) {
-			throw new IOException(e);
 		}
 	}
 

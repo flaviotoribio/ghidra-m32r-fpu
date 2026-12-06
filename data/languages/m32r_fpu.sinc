@@ -1,0 +1,83 @@
+# Renesas M32R-FPU: floating-point instructions, single precision.
+#
+# All are 32 bits: 1101 src1 0000 src2 | op dest subcode.
+
+# The result of FCMP and FCMPE: zero when equal, positive when Rsrc1 is greater, negative when
+# it is less, and a value with bits 22..30 set when either operand is not a number.
+macro compareFloats(result, left, right) {
+	result = 0x7FC00000;
+	if (nan(left) || nan(right)) goto inst_next;
+	result = 0;
+	if (left f== right) goto inst_next;
+	result = 1;
+	if (right f< left) goto inst_next;
+	result = 0x80000000;
+}
+
+# FADD       1101 src1 0000 src2 | 0000 dest 0000 0000
+:FADD fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x0 & fRdest & fsubcode=0x00 {
+	fRdest = Rsrc1 f+ Rsrc2;
+}
+
+# FCMP       1101 src1 0000 src2 | 0000 dest 1100 0000
+:FCMP fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x0 & fRdest & fsubcode=0xC0 {
+	local left:4 = Rsrc1;
+	local right:4 = Rsrc2;
+	compareFloats(fRdest, left, right);
+}
+
+# FCMPE      1101 src1 0000 src2 | 0000 dest 1101 0000      (as FCMP; the exception is not modelled)
+:FCMPE fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x0 & fRdest & fsubcode=0xD0 {
+	local left:4 = Rsrc1;
+	local right:4 = Rsrc2;
+	compareFloats(fRdest, left, right);
+}
+
+# FDIV       1101 src1 0000 src2 | 0010 dest 0000 0000
+:FDIV fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x2 & fRdest & fsubcode=0x00 {
+	fRdest = Rsrc1 f/ Rsrc2;
+}
+
+# FMADD      1101 src1 0000 src2 | 0011 dest 0000 0000
+:FMADD fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x3 & fRdest & fsubcode=0x00 {
+	local product:4 = Rsrc1 f* Rsrc2;
+	fRdest = fRdest f+ product;
+}
+
+# FMSUB      1101 src1 0000 src2 | 0011 dest 0100 0000
+:FMSUB fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x3 & fRdest & fsubcode=0x40 {
+	local product:4 = Rsrc1 f* Rsrc2;
+	fRdest = fRdest f- product;
+}
+
+# FMUL       1101 src1 0000 src2 | 0001 dest 0000 0000
+:FMUL fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x1 & fRdest & fsubcode=0x00 {
+	fRdest = Rsrc1 f* Rsrc2;
+}
+
+# FSUB       1101 src1 0000 src2 | 0000 dest 0100 0000
+:FSUB fRdest, Rsrc1, Rsrc2 is op1=0xD & Rsrc1 & op2=0x0 & Rsrc2; fop1=0x0 & fRdest & fsubcode=0x40 {
+	fRdest = Rsrc1 f- Rsrc2;
+}
+
+# FTOI       1101 src 0000 0000 | 0100 dest 1000 0000
+:FTOI fRdest, Rsrc1 is op1=0xD & Rsrc1 & subcode8=0x00; fop1=0x4 & fRdest & fsubcode=0x80 {
+	fRdest = trunc(Rsrc1);
+}
+
+# FTOS       1101 src 0000 0000 | 0100 dest 1100 0000
+:FTOS fRdest, Rsrc1 is op1=0xD & Rsrc1 & subcode8=0x00; fop1=0x4 & fRdest & fsubcode=0xC0 {
+	local halfword:2 = trunc(Rsrc1);
+	fRdest = sext(halfword);
+}
+
+# ITOF       1101 src 0000 0000 | 0100 dest 0000 0000
+:ITOF fRdest, Rsrc1 is op1=0xD & Rsrc1 & subcode8=0x00; fop1=0x4 & fRdest & fsubcode=0x00 {
+	fRdest = int2float(Rsrc1);
+}
+
+# UTOF       1101 src 0000 0000 | 0100 dest 0100 0000
+:UTOF fRdest, Rsrc1 is op1=0xD & Rsrc1 & subcode8=0x00; fop1=0x4 & fRdest & fsubcode=0x40 {
+	local unsignedValue:8 = zext(Rsrc1);
+	fRdest = int2float(unsignedValue);
+}

@@ -1,0 +1,148 @@
+# Emulator tests: one instruction sequence per line, run from address 0x1000.
+#
+# name <TAB> code (hex) <TAB> state before <TAB> state expected after
+# State items are separated by spaces: REGISTER=hex, or [address:size]=hex for memory (big endian).
+# The sequence runs until the program counter leaves it.
+
+# --- add / subtract with carry, overflow
+addx_carry_out	0091	R0=FFFFFFFF R1=1 C=0	R0=0 C=1
+addx_carry_in	0091	R0=1 R1=2 C=1	R0=4 C=0
+addx_carry_in_and_out	0091	R0=FFFFFFFF R1=0 C=1	R0=0 C=1
+addx_same_register_top_bit	0090	R0=80000001 C=1	R0=3 C=1
+addx_same_register_no_carry	0090	R0=40000000 C=0	R0=80000000 C=0
+subx_borrow_in	0011	R0=0 R1=0 C=1	R0=FFFFFFFF C=1
+subx_no_borrow	0011	R0=5 R1=3 C=1	R0=1 C=0
+subx_borrow_out	0011	R0=3 R1=5 C=0	R0=FFFFFFFE C=1
+subx_same_register	0212	R2=9 C=1	R2=FFFFFFFF C=1
+addv_overflow	0081	R0=7FFFFFFF R1=1 C=0	R0=80000000 C=1
+addv_no_overflow	0081	R0=FFFFFFFF R1=1 C=1	R0=0 C=0
+addv3_overflow	8081 7FFF	R1=7FFFFFFF C=0	R0=80007FFE C=1
+subv_overflow	0001	R0=80000000 R1=1 C=0	R0=7FFFFFFF C=1
+subv_no_overflow	0001	R0=5 R1=7 C=1	R0=FFFFFFFE C=0
+
+# --- compare
+cmp_signed_less	0041	R0=FFFFFFFF R1=1 C=0	C=1
+cmp_signed_not_less	0041	R0=1 R1=FFFFFFFF C=1	C=0
+cmpu_unsigned_not_less	0051	R0=FFFFFFFF R1=1 C=1	C=0
+cmpu_unsigned_less	0051	R0=1 R1=FFFFFFFF C=0	C=1
+cmpi_sign_extends	8040 FFFF	R0=FFFFFFFE C=0	C=1
+cmpui_sign_extends_then_unsigned	8050 FFFF	R0=5 C=0	C=1
+cmpui_equal_is_not_less	8050 FFFF	R0=FFFFFFFF C=1	C=0
+
+# --- bit instructions (bit 0 is the most significant bit of the byte)
+btst_bit0_is_msb	00F0	R0=80 C=0	C=1
+btst_bit7_is_lsb	07F0	R0=1 C=0	C=1
+btst_clear_bit	00F0	R0=7F C=1	C=0
+btst_only_low_byte	03F0	R0=FFFFFF00 C=1	C=0
+bset_bit0	A061 0004	R1=804000 [804004:1]=01	[804004:1]=81
+bset_bit7	A761 0004	R1=804000 [804004:1]=80	[804004:1]=81
+bclr_bit7	A771 0004	R1=804000 [804004:1]=FF	[804004:1]=FE
+bclr_negative_displacement	A071 FFFF	R1=804005 [804004:1]=FF	[804004:1]=7F
+
+# --- PSW and condition bit
+setpsw_sm_ie_c	71C1	PSW=0 C=0	PSW=C0 C=1
+setpsw_ignores_other_bits	713E	PSW=0 C=0	PSW=0 C=0
+clrpsw_ie_c	7241	PSW=C0 C=1	PSW=80 C=0
+mvtc_psw	10A0	R0=FFFFFFFF PSW=0 C=0	PSW=C1C0 C=1
+mvfc_psw	1190	PSW=C1C0 C=1	R1=C1C1
+mvfc_cbr	1091	C=1 R0=55	R0=1
+mvtc_cbr_is_ignored	11A0	R0=0 C=1	C=1
+mvtc_mvfc_bpc	16A0 1196	R0=12345678	BPC=12345678 R1=12345678
+trap_saves_state	10F2	PSW=C0 C=1	BPC=1004 PSW=C180 C=0 PC=48
+rte_restores_state	10D6	PSW=C100 BPC=2002 C=0	PSW=C1C0 C=1 PC=2000
+
+# --- multiply, divide, shift
+mul_low_word	1061	R0=FFFFFFFF R1=2	R0=FFFFFFFE
+div_rounds_toward_zero	9001 0000	R0=FFFFFFF9 R1=2	R0=FFFFFFFD
+divu_unsigned	9011 0000	R0=FFFFFFF9 R1=2	R0=7FFFFFFC
+rem_sign_of_dividend	9021 0000	R0=FFFFFFF9 R1=2	R0=FFFFFFFF
+remu_unsigned	9031 0000	R0=7 R1=4	R0=3
+slli	5044	R0=0F000001	R0=F0000010
+srli	5004	R0=80000010	R0=08000001
+srai	5024	R0=80000010	R0=F8000001
+sll_uses_five_bits	1041	R0=1 R1=21	R0=2
+sra3	90A1 0004	R1=80000000	R0=F8000000
+srl3	9081 0004	R1=80000000	R0=08000000
+
+# --- moves and immediates
+neg	0031	R1=1	R0=FFFFFFFF
+not	00B1	R1=0F0F0F0F	R0=F0F0F0F0
+ldi_8_sign_extends	60FF	R0=0	R0=FFFFFFFF
+ldi_16_sign_extends	90F0 8000	R0=0	R0=FFFF8000
+ld24_zero_extends	E0FFFFFF	R0=0	R0=00FFFFFF
+seth	D0C0 1234	R0=FFFFFFFF	R0=12340000
+add3_sign_extends	80A1 FFFE	R1=5	R0=3
+addi_sign_extends	40FF	R0=0	R0=FFFFFFFF
+and3_zero_extends	80C1 FFFF	R1=12345678	R0=5678
+or3_zero_extends	80E1 FFFF	R1=12340000	R0=1234FFFF
+xor3_zero_extends	80D1 FFFF	R1=0000FFFF	R0=0
+
+# --- load and store
+ld_post_increment	20E1	R1=804000 [804000:4]=11223344	R0=11223344 R1=804004
+ld_displacement	A0C1 FFFC	R1=804008 [804004:4]=CAFEF00D	R0=CAFEF00D
+st_pre_decrement	2071	R0=AABBCCDD R1=804008	R1=804004 [804004:4]=AABBCCDD
+st_pre_increment	2061	R0=AABBCCDD R1=804000	R1=804004 [804004:4]=AABBCCDD
+sth_post_increment	2031	R0=AABBCCDD R1=804000	R1=804002 [804000:2]=CCDD
+stb_displacement	A001 0003	R0=AABBCCDD R1=804000	[804003:1]=DD
+ldb_sign_extends	A081 0002	R1=804000 [804002:1]=80	R0=FFFFFF80
+ldub_zero_extends	A091 0002	R1=804000 [804002:1]=80	R0=80
+ldh_sign_extends	A0A1 0002	R1=804000 [804002:2]=8001	R0=FFFF8001
+lduh_zero_extends	A0B1 0002	R1=804000 [804002:2]=8001	R0=8001
+push_pop	207F 21EF	R0=AABBCCDD SP=804010	R1=AABBCCDD SP=804010 [80400C:4]=AABBCCDD
+lock_unlock_stores	20D1 2251	R1=804000 R2=5 [804000:4]=0	R0=0 [804000:4]=5 LOCK=0
+unlock_without_lock_does_not_store	2251	R1=804000 R2=5 LOCK=0 [804000:4]=9	[804000:4]=9
+
+# --- branches and calls
+bl_return_address	7E02	R14=0	R14=1004 PC=1008
+bl_in_second_half_of_word	7000 7E02	R14=0	R14=1004 PC=1008
+bl_24	FE000004	R14=0	R14=1004 PC=1010
+jl_aligns_target	1EC1	R1=2003 R14=0	R14=1004 PC=2000
+jmp_aligns_target	1FC1	R1=2003	PC=2000
+ret	1FCE	R14=2000	PC=2000
+bc_taken	7C03	C=1	PC=100C
+bc_not_taken	7C03	C=0	PC=1002
+bnc_taken	7D03	C=0	PC=100C
+beq_taken	B001 0004	R0=7 R1=7	PC=1010
+bne_not_taken	B011 0004	R0=7 R1=7	PC=1004
+bltz_taken	B0A0 0004	R0=80000000	PC=1010
+bgtz_not_taken_on_zero	B0D0 0004	R0=0	PC=1004
+bra_backward	7FFF	R0=0	PC=0FFC
+
+# --- accumulator
+mulhi	3001 50F2	R0=00020000 R1=00030000	R0=6 ACC=0000000000060000
+mullo	3011 50F2	R0=2 R1=3	R0=6
+mulwlo_negative	3031	R0=00010000 R1=0000FFFF	ACC=FFFFFFFFFFFF0000
+mulwhi	3021	R0=5 R1=00030000	ACC=000000000000000F
+macwlo_accumulates	3071	R0=2 R1=3 ACC=1	ACC=7
+machi_accumulates	3041	R0=00020000 R1=00030000 ACC=10	ACC=0000000000060010
+mvfachi_mvfaclo	50F0 51F1	ACC=FFFFFFFFFFFF0000	R0=FFFFFFFF R1=FFFF0000
+mvtachi_sign_extends_56_bits	5170	R1=00800000 ACC=0	ACC=FF80000000000000
+mvtaclo	5171	R1=12345678 ACC=0	ACC=0000000012345678
+rac_rounds	5090	ACC=0000000000004000	ACC=0000000000010000
+rac_saturates_high	5090	ACC=0000400000000000	ACC=00007FFFFFFF0000
+rac_saturates_low	5090	ACC=FFFF800000000000	ACC=FFFF800000000000
+rach_rounds	5080	ACC=0000000040000000	ACC=0000000100000000
+
+# --- floating point (IEEE 754 single precision)
+fadd	D102 0000	R1=3FC00000 R2=40100000	R0=40700000
+fsub	D102 0040	R1=3FC00000 R2=40000000	R0=BF000000
+fmul	D102 1000	R1=3FC00000 R2=40000000	R0=40400000
+fdiv	D102 2000	R1=40400000 R2=40000000	R0=3FC00000
+fmadd	D102 3000	R0=3F800000 R1=3FC00000 R2=40000000	R0=40800000
+fmsub	D102 3040	R0=40800000 R1=3FC00000 R2=40000000	R0=3F800000
+fcmp_less	D102 00C0	R1=3FC00000 R2=40000000	R0=80000000
+fcmp_equal	D102 00C0	R1=3FC00000 R2=3FC00000	R0=0
+fcmp_greater	D102 00C0	R1=40000000 R2=3FC00000	R0=1
+fcmp_unordered	D102 00C0	R1=7FC00000 R2=3FC00000	R0=7FC00000
+fcmpe_less	D102 00D0	R1=3FC00000 R2=40000000	R0=80000000
+ftoi_truncates	D100 4080	R1=40700000	R0=3
+ftoi_negative	D100 4080	R1=C0700000	R0=FFFFFFFD
+ftos	D100 40C0	R1=C0700000	R0=FFFFFFFD
+itof	D100 4000	R1=3	R0=40400000
+itof_negative	D100 4000	R1=FFFFFFFF	R0=BF800000
+utof_large	D100 4040	R1=FFFFFFFF	R0=4F800000
+
+# --- FP-relative operands (the tests run with FP base 0x00808000)
+fp_lduh	A0BD 0630	[808630:2]=BEEF	R0=BEEF
+fp_bset	A16D 0630	[808630:1]=0	[808630:1]=40
+fp_add3_address	80AD 0630	R0=0	R0=808630

@@ -1,0 +1,7 @@
+# Renesas M32R-FPU, big endian.
+
+define endian=big;
+
+@include "m32r.sinc"
+@include "m32r_instructions.sinc"
+@include "m32r_fpu.sinc"

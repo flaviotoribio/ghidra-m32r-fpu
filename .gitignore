@@ -1,0 +1,15 @@
+# local-only material
+local/
+
+# build outputs
+build/
+dist/
+lib/*.jar
+*.sla
+*.sla.lock
+*.slaspec.log
+*.class
+
+# OS / editor
+.DS_Store
+*.bak*

@@ -28,7 +28,7 @@ All share one compiled definition.
 
 ### Compiler specs
 
-Every language offers three compiler specs. Each defines the same three calling conventions and differs in which one is the default, so any single function can still be given any of them.
+Every language offers three compiler specs. Each defines the same four calling conventions and differs in which one is the default, so any single function can still be given any of them.
 
 | Compiler spec | Default convention | For |
 |---|---|---|
@@ -41,8 +41,11 @@ Every language offers three compiler specs. Each defines the same three calling 
 | `__stdcall` | R0..R3, then the stack | R0 | R8..R13, SP |
 | `__cdecl` | R4..R7, then the stack | R0 | R8..R13, SP |
 | `__gnucall` | R0..R3, then the stack | R0, or R0:R1 for 64 bits | R8..R13, SP |
+| `__wide` | as `__stdcall`, and 64-bit arguments in R0:R1 and R2:R3 | R0, or R0:R1 for 64 bits | R8..R13, SP |
 
 All other general registers, R14 and the condition bit do not survive a call. Arguments on the stack start at the stack pointer the callee is entered with, four bytes each; the caller keeps room for them in its own frame. `__stdcall` and `__cdecl` were checked on compiled code; `__gnucall` follows the GCC sources and was not.
+
+`__wide` is never a default and the analysis never chooses it: set it on a function yourself. It is for functions that pass 64-bit values in register pairs, such as the routines a compiler calls for `double` arithmetic on a microcomputer whose FPU has single precision only. With it, a `double` or `long long` result or argument gets its two registers, and the callers show one value where they would otherwise show a leftover `extraout_R1`. It is not part of a default because a result in R0:R1 there makes the decompiler invent 64-bit results for functions that only leave something in R1.
 
 ### Which language for which microcomputer
 

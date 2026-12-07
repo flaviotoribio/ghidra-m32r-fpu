@@ -159,6 +159,8 @@ R13, R14 and R15 are named `FP`, `R14` and `SP`; Ghidra also accepts `R13`, `LR`
 
 The per-MCU processor specs name every special function register with its size and a one-line description, so a fresh import has them labelled, typed and commented (the description shows as the end-of-line comment of the register). The register block is volatile: the decompiler keeps every read and write.
 
+The 32192 language also has the three non-break debug (NBD) control registers at 0xE0000000 (`NBDENB`, `NBDCNT`, `NEVNTGEN`), in a memory block of their own. They are not in the SFR header, so they are written in the processor spec by hand, outside the generated part. The 32176 has no NBD.
+
 The names come from the Renesas SFR header of each group and are written into the processor spec by a generator. To regenerate after a change to the generator, or to add a group:
 
 ```bash

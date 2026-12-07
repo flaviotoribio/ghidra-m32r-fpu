@@ -1916,6 +1916,11 @@
 		<symbol name="DEC4RLD" address="0x80204C" size="2" description="DEC4 Reload register"/>
 		<symbol name="DEC4CT" address="0x80204E" size="2" description="DEC4 Counter"/>
 		<!-- END GENERATED SFR SYMBOLS -->
+
+		<!-- Non-break debug (NBD) control registers. -->
+		<symbol name="NBDENB" address="0xE0000000" size="1" description="NBD Enable register"/>
+		<symbol name="NBDCNT" address="0xE0000004" size="1" description="NBD Pin Control register"/>
+		<symbol name="NEVNTGEN" address="0xE0000008" size="1" description="Event Generation register"/>
 	</default_symbols>
 
 	<default_memory_blocks>
@@ -1924,5 +1929,6 @@
 		<!-- M32192F8: 176 KB. The other parts have less: M32185F4 and M32195F4 32 KB, M32186F8 and
 		     M32196F8 64 KB. -->
 		<memory_block name="RAM" start_address="0x804000" length="0x2C000" mode="rw" initialized="false"/>
+		<memory_block name="NBD" start_address="0xE0000000" length="0x10" mode="rwv" initialized="false"/>
 	</default_memory_blocks>
 </processor_spec>

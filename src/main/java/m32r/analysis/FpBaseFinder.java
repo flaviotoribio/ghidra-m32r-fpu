@@ -12,7 +12,8 @@ import ghidra.util.task.TaskMonitor;
 
 /**
  * Finds the data base address of a program by running its start-up code in the emulator: the
- * code loads FP before it calls anything.
+ * code loads FP before it calls anything. Some start-up code tests its memory before its first
+ * call, which takes more steps than are run here, so the run also ends after a number of steps.
  */
 public final class FpBaseFinder {
 
@@ -24,8 +25,8 @@ public final class FpBaseFinder {
 	}
 
 	/**
-	 * Returns the value FP has at the first call of the start-up code, or null if it is no data
-	 * address.
+	 * Returns the value FP has where the run of the start-up code ends, or null if it is no data
+	 * address. The run ends at the first call, where the code stops, or after a number of steps.
 	 *
 	 * @param language the language to run the code with: that of the program, or the language
 	 *            of this module the program is about to be moved to
@@ -44,23 +45,22 @@ public final class FpBaseFinder {
 		}
 		try {
 			PcodeThread<byte[]> thread = emulator.startThread(resetVector);
-			for (int step = 0; step < MAXIMUM_STEPS; step++) {
+			for (int step = 0; step < MAXIMUM_STEPS && !endsRun(emulator, thread); step++) {
 				monitor.checkCancelled();
-				FlowType flow = emulator.flowAt(thread.getCounter());
-				long base = emulator.readRegister(thread, fp);
-				if (flow == null || flow.isTerminal()) {
-					return null;
-				}
-				if (flow.isCall()) {
-					return isDataAddress(program, base) ? Long.valueOf(base) : null;
-				}
 				thread.stepInstruction();
 			}
+			long base = emulator.readRegister(thread, fp);
+			return isDataAddress(program, base) ? Long.valueOf(base) : null;
 		}
 		catch (RuntimeException emulationFailed) {
 			// No base found; operands stay register-relative.
+			return null;
 		}
-		return null;
+	}
+
+	private static boolean endsRun(ProgramImageEmulator emulator, PcodeThread<byte[]> thread) {
+		FlowType flow = emulator.flowAt(thread.getCounter());
+		return flow == null || flow.isTerminal() || flow.isCall();
 	}
 
 	/** A base makes sense only where the program has memory that is not its own image. */

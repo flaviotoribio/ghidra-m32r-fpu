@@ -52,6 +52,7 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 	private static final String SOURCE_LABEL_PREFIX = "icu_";
 	private static final String HANDLER_PREFIX = "isr_";
 	private static final String SHARED_HANDLER_NAME = HANDLER_PREFIX + "unused";
+	private static final String RESTART_NAME = "restart";
 	private static final int ENTRY_SIZE = 4;
 	private static final int SOURCES_SHARING_AN_UNUSED_HANDLER = 3;
 	private static final int MAXIMUM_TABLE_LEVELS = 4;
@@ -97,11 +98,20 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 		}
 
 		Map<Address, Integer> entriesPerHandler = countEntriesPerHandler(handlerByEntry);
+		ResetPath resetPath = new ResetPath(program, monitor);
+		Map<Address, String> sharedNames = new HashMap<>();
 		for (Map.Entry<Address, Address> found : handlerByEntry.entrySet()) {
 			Address entry = found.getKey();
 			Address handler = found.getValue();
 			boolean shared = entriesPerHandler.get(handler) >= SOURCES_SHARING_AN_UNUSED_HANDLER;
-			String name = shared ? SHARED_HANDLER_NAME : HANDLER_PREFIX + sourceName(program, entry);
+			String name = HANDLER_PREFIX + sourceName(program, entry);
+			if (shared) {
+				name = sharedNames.get(handler);
+				if (name == null) {
+					name = sharedHandlerName(resetPath, handler, monitor);
+					sharedNames.put(handler, name);
+				}
+			}
 			createHandler(program, handler, name, monitor);
 			createPointerChain(program, entry, handler);
 		}
@@ -122,6 +132,16 @@ public final class InterruptVectorAnalyzer extends AbstractAnalyzer {
 				createData(program, entry, DWordDataType.dataType);
 			}
 		}
+	}
+
+	/**
+	 * Sources that are not used share one handler. In some programs it is the start-up code or a
+	 * jump to it, so that an unexpected interrupt restarts the program; that code is not named
+	 * as a handler.
+	 */
+	private static String sharedHandlerName(ResetPath resetPath, Address handler,
+			TaskMonitor monitor) throws CancelledException {
+		return resetPath.isJoinedFrom(handler, monitor) ? RESTART_NAME : SHARED_HANDLER_NAME;
 	}
 
 	private static Address addressProperty(Program program, String key) {

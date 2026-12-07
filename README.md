@@ -47,6 +47,8 @@ All other general registers, R14 and the condition bit do not survive a call. Ar
 
 `__wide` is never a default and the analysis never chooses it: set it on a function yourself. It is for functions that pass 64-bit values in register pairs, such as the routines a compiler calls for `double` arithmetic on a microcomputer whose FPU has single precision only. With it, a `double` or `long long` result or argument gets its two registers, and the callers show one value where they would otherwise show a leftover `extraout_R1`. It is not part of a default because a result in R0:R1 there makes the decompiler invent 64-bit results for functions that only leave something in R1.
 
+A jump or call through a register ignores the two lowest bits of the address. The compiler specs tell the decompiler so (`funcptr align`), and it shows such a call as `(*pointer)(...)` without the mask. A null check of a function pointer can then show the name of the reset vector, the function at address 0.
+
 ### Which language for which microcomputer
 
 | Microcomputer | Language | What differs from the language's own part |

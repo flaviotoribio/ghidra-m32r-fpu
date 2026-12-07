@@ -38,6 +38,10 @@
 
 	<stackpointer register="SP" space="mem" growth="negative"/>
 
+	<!-- A jump or call through a register ignores the two lowest bits of the address. This lets
+	     the decompiler drop that mask and use the type of a function pointer. -->
+	<funcptr align="4"/>
+
 	<returnaddress>
 		<register name="R14"/>
 	</returnaddress>

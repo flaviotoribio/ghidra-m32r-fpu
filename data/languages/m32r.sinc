@@ -39,7 +39,7 @@ define register offset=0x084 size=1 [ LOCK ];
 define register offset=0x100 size=8 [ ACC ];
 define register offset=0x100 size=4 [ ACCH ACCL ];
 
-define register offset=0x200 size=8 [ contextreg ];
+define register offset=0x200 size=16 [ contextreg ];
 
 # PSW bits.
 @define PSW_IE           "0x00000040"
@@ -69,15 +69,20 @@ define register offset=0x200 size=8 [ contextreg ];
 # context_unused names the rest of the context register only so that it can be given a value:
 # Ghidra's assembler needs every bit of the context to be known.
 #
-# Programs that keep a fixed data base address in FP for their whole run can have FP-relative
-# operands shown and resolved as absolute addresses. fp_base_valid enables this; fp_base is the
-# value FP holds.
+# Programs that keep a fixed data base address in a register for their whole run can have the
+# operands relative to that register shown and resolved as absolute addresses. FP (R13), R12 and
+# R11 can each be such a base. For each of them a valid field enables this and a base field is
+# the value the register holds.
 define context contextreg
-	fp_base       = (0,31) noflow
-	fp_base_valid = (32,32) noflow
+	fp_base         = (0,31) noflow
+	fp_base_valid   = (32,32) noflow
 	jump_table_step = (33,34) noflow
 	second_half     = (35,35) noflow
-	context_unused  = (36,63) noflow
+	r12_base_valid  = (36,36) noflow
+	r11_base_valid  = (37,37) noflow
+	context_unused  = (38,63) noflow
+	r12_base        = (64,95) noflow
+	r11_base        = (96,127) noflow
 ;
 
 # ---------------------------------------------------------------------------------------------
@@ -124,6 +129,32 @@ define token instr32 (32)
 	Rdestw   = (24,27)
 	imm24    = (0,23)
 	disp24   = (0,23) signed
+
+	# The highest 1 to 24 bits of the 24-bit operand (see NotErased).
+	imm24top1  = (23,23)
+	imm24top2  = (22,23)
+	imm24top3  = (21,23)
+	imm24top4  = (20,23)
+	imm24top5  = (19,23)
+	imm24top6  = (18,23)
+	imm24top7  = (17,23)
+	imm24top8  = (16,23)
+	imm24top9  = (15,23)
+	imm24top10 = (14,23)
+	imm24top11 = (13,23)
+	imm24top12 = (12,23)
+	imm24top13 = (11,23)
+	imm24top14 = (10,23)
+	imm24top15 = (9,23)
+	imm24top16 = (8,23)
+	imm24top17 = (7,23)
+	imm24top18 = (6,23)
+	imm24top19 = (5,23)
+	imm24top20 = (4,23)
+	imm24top21 = (3,23)
+	imm24top22 = (2,23)
+	imm24top23 = (1,23)
+	imm24top24 = (0,23)
 ;
 
 attach variables [ Rdest Rsrc1 Rsrc Rsrc2 fRdest Rdestw ]
@@ -150,6 +181,80 @@ Target24: target is disp24 [ target = (inst_start & 0xFFFFFFFC) + (disp24 << 2);
 	export *:4 target;
 }
 
+# A 24-bit operand that is not all ones: anything but what erased flash holds. One constructor
+# for each position the first zero bit can have, so that no two of them match the same operand.
+NotErased: is imm24top1=0x0 {
+}
+
+NotErased: is imm24top2=0x2 {
+}
+
+NotErased: is imm24top3=0x6 {
+}
+
+NotErased: is imm24top4=0xE {
+}
+
+NotErased: is imm24top5=0x1E {
+}
+
+NotErased: is imm24top6=0x3E {
+}
+
+NotErased: is imm24top7=0x7E {
+}
+
+NotErased: is imm24top8=0xFE {
+}
+
+NotErased: is imm24top9=0x1FE {
+}
+
+NotErased: is imm24top10=0x3FE {
+}
+
+NotErased: is imm24top11=0x7FE {
+}
+
+NotErased: is imm24top12=0xFFE {
+}
+
+NotErased: is imm24top13=0x1FFE {
+}
+
+NotErased: is imm24top14=0x3FFE {
+}
+
+NotErased: is imm24top15=0x7FFE {
+}
+
+NotErased: is imm24top16=0xFFFE {
+}
+
+NotErased: is imm24top17=0x1FFFE {
+}
+
+NotErased: is imm24top18=0x3FFFE {
+}
+
+NotErased: is imm24top19=0x7FFFE {
+}
+
+NotErased: is imm24top20=0xFFFFE {
+}
+
+NotErased: is imm24top21=0x1FFFFE {
+}
+
+NotErased: is imm24top22=0x3FFFFE {
+}
+
+NotErased: is imm24top23=0x7FFFFE {
+}
+
+NotErased: is imm24top24=0xFFFFFE {
+}
+
 # The target of a BL to the next word, which starts a jump through a table (see the context).
 JumpTableAdd: target is disp8 [ target = (inst_start & 0xFFFFFFFC) + (disp8 << 2); jump_table_step = 1; globalset(target, jump_table_step); ] {
 	export *:4 target;
@@ -173,7 +278,7 @@ TrapReturnAddress: is epsilon {
 	export address;
 }
 
-# FP-relative operands as absolute locations of 1, 2 and 4 bytes.
+# Operands relative to a fixed base register as absolute locations of 1, 2 and 4 bytes.
 FpByte: address is disp16 [ address = disp16 + fp_base; ] {
 	export *:1 address;
 }
@@ -183,6 +288,30 @@ FpHalf: address is disp16 [ address = disp16 + fp_base; ] {
 }
 
 FpWord: address is disp16 [ address = disp16 + fp_base; ] {
+	export *:4 address;
+}
+
+R12Byte: address is disp16 [ address = disp16 + r12_base; ] {
+	export *:1 address;
+}
+
+R12Half: address is disp16 [ address = disp16 + r12_base; ] {
+	export *:2 address;
+}
+
+R12Word: address is disp16 [ address = disp16 + r12_base; ] {
+	export *:4 address;
+}
+
+R11Byte: address is disp16 [ address = disp16 + r11_base; ] {
+	export *:1 address;
+}
+
+R11Half: address is disp16 [ address = disp16 + r11_base; ] {
+	export *:2 address;
+}
+
+R11Word: address is disp16 [ address = disp16 + r11_base; ] {
 	export *:4 address;
 }
 

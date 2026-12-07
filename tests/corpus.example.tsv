@@ -1,3 +1,4 @@
 # name	fp	mcu	path   (copy to local/corpus.tsv and set the paths; raw binary images, loaded at 0)
+# fp is the FP base, or the fixed bases as items like r12:80c000 joined by commas
 example-32192	80c000	32192	/path/to/example-32192.bin
 example-32176	808000	32176	/path/to/example-32176.bin

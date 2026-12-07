@@ -11,6 +11,10 @@
 		<context_set space="mem">
 			<set name="fp_base" val="0"/>
 			<set name="fp_base_valid" val="0"/>
+			<set name="r12_base" val="0"/>
+			<set name="r12_base_valid" val="0"/>
+			<set name="r11_base" val="0"/>
+			<set name="r11_base_valid" val="0"/>
 			<set name="jump_table_step" val="0"/>
 			<set name="second_half" val="0"/>
 			<set name="context_unused" val="0"/>

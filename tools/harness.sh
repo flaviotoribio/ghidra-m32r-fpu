@@ -16,7 +16,7 @@ readonly PARALLEL_JOBS="${JOBS:-3}"
 readonly RESULT_FILES="funcs.txt disasm.txt decomp.c"
 readonly INSTRUCTION_TESTS_FILE="$REPO_DIR/tests/instructions.tsv"
 readonly TEST_RUN_NAME="instruction-tests"
-readonly NO_FP_BASE="-"
+readonly NO_FIXED_BASE="-"
 
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}"
 
@@ -109,19 +109,19 @@ prepare_rom() { # <set> <profile> <rom name> <fp> <mcu> [results label, default:
 	install_module_set "$1" "$settings_dir"
 }
 
-# Imports the ROM into a throw-away project and runs the given post-script on it. With an FP
-# base, that base is set before anything else; without one, it is left to the analysis.
-run_headless() { # <rom path> <fp base or ""> <analysis option or ""> <post-script> <argument>...
-	local rom_path="$1" fp="$2" analysis_option="$3"
-	local fp_base_option=""
-	[ -z "$fp" ] || fp_base_option="-preScript SetFpBase.java $fp"
+# Imports the ROM into a throw-away project and runs the given post-script on it. With fixed
+# bases, they are set before anything else; without, they are left to the analysis.
+run_headless() { # <rom path> <fixed bases or ""> <analysis option or ""> <post-script> <argument>...
+	local rom_path="$1" bases="$2" analysis_option="$3"
+	local fixed_base_option=""
+	[ -z "$bases" ] || fixed_base_option="-preScript SetFixedBase.java ${bases//,/ }"
 	shift 3
 	# shellcheck disable=SC2086
 	XDG_CONFIG_HOME="$settings_dir" XDG_CACHE_HOME="$cache_dir" \
 		"$GHIDRA_DIR/support/analyzeHeadless" "$project_dir" harness \
 		-import "$rom_path" -loader BinaryLoader \
 		-processor "$language" -cspec "$compiler" $analysis_option \
-		-scriptPath "$SCRIPTS_DIR" $fp_base_option -postScript "$@" \
+		-scriptPath "$SCRIPTS_DIR" $fixed_base_option -postScript "$@" \
 		-deleteProject > "$result_dir/ghidra.log" 2>&1 || true
 	rm -rf "$project_dir" "$cache_dir"
 }
@@ -142,10 +142,10 @@ analyze_rom() { # <set> <profile> <rom name> <fp> <mcu> <rom path> <dump mode>
 		echo "FAIL $rom  $language  (see $result_dir/ghidra.log)"
 		return 1
 	fi
-	local found_fp
-	found_fp="$(summary_value "$result_dir/summary.txt" fp_base)"
-	if [ "$found_fp" != "$NO_FP_BASE" ] && [ "$found_fp" != "$fp" ]; then
-		echo "FAIL $rom  $language  FP base $found_fp, the corpus says $fp"
+	local found_bases
+	found_bases="$(summary_value "$result_dir/summary.txt" fixed_bases)"
+	if [ "$found_bases" != "$NO_FIXED_BASE" ] && [ "$found_bases" != "$fp" ]; then
+		echo "FAIL $rom  $language  fixed bases $found_bases, the corpus says $fp"
 		return 1
 	fi
 	echo "OK   $rom  $language  $(summary_value "$result_dir/summary.txt" functions) functions"

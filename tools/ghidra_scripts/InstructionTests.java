@@ -102,15 +102,28 @@ public class InstructionTests extends GhidraScript {
 			writeState(item);
 		}
 		thread.overrideCounter(start);
-		thread.overrideContext(contextWithFpBase());
+		thread.overrideContext(contextOf(test));
 		runUntilOutside(start, start.add(test.code().length));
 		return findMismatches(test.expected());
 	}
 
-	private RegisterValue contextWithFpBase() {
+	/** The FP base every test runs with, and the context fields the test sets itself. */
+	private RegisterValue contextOf(TestCase test) {
 		RegisterValue context = new RegisterValue(language.getContextBaseRegister());
 		context = context.assign(language.getRegister(FP_BASE_FIELD), BigInteger.valueOf(FP_BASE));
-		return context.assign(language.getRegister(FP_BASE_VALID_FIELD), BigInteger.ONE);
+		context = context.assign(language.getRegister(FP_BASE_VALID_FIELD), BigInteger.ONE);
+		for (String item : test.before()) {
+			String[] parts = item.split("=");
+			if (isContextItem(parts[0])) {
+				context = context.assign(language.getRegister(parts[0]), new BigInteger(parts[1], HEX));
+			}
+		}
+		return context;
+	}
+
+	private boolean isContextItem(String location) {
+		Register register = language.getRegister(location);
+		return register != null && register.isProcessorContext();
 	}
 
 	private void runUntilOutside(Address start, Address end) {
@@ -126,6 +139,9 @@ public class InstructionTests extends GhidraScript {
 	private void writeState(String item) {
 		String[] parts = item.split("=");
 		BigInteger value = new BigInteger(parts[1], HEX);
+		if (isContextItem(parts[0])) {
+			return;
+		}
 		if (isMemoryItem(parts[0])) {
 			int size = memorySize(parts[0]);
 			state.setVar(memoryAddress(parts[0]), size, false, toBytes(value, size));

@@ -6,7 +6,7 @@
 
 | File | Contents |
 |---|---|
-| `local/corpus.tsv` | the ROMs: `name`, `fp` base, `mcu`, `path` (machine-specific, not committed; template `tests/corpus.example.tsv`) |
+| `local/corpus.tsv` | the ROMs: `name`, `fp` (the fixed bases: the FP base alone, or items like `r12:80c000` joined by commas), `mcu`, `path` (machine-specific, not committed; template `tests/corpus.example.tsv`) |
 | `tests/profiles.tsv` | which language and compiler spec a profile uses for a ROM, chosen by `fp` and `mcu` |
 | `local/profiles.tsv` | optional extra profiles for this machine, read before `tests/profiles.tsv` |
 | `local/harness/modules/<set>/` | the extension folders under test (a "module set") |
@@ -46,7 +46,7 @@ tools/harness.sh assemble candidate fpu
 
 `JOBS` sets how many ROMs are analyzed in parallel (default 3). `GHIDRA_INSTALL` and `JAVA_HOME` override the Ghidra and JDK locations.
 
-A `run` leaves the FP base to the analysis and fails for a ROM when the base found differs from the `fp` column of the corpus. A `replay` does no analysis, so it sets the base from that column with `ghidra_scripts/SetFpBase.java`.
+A `run` leaves the fixed bases to the analysis and fails for a ROM when the bases found differ from the `fp` column of the corpus. A `replay` does no analysis, so it sets the bases from that column with `ghidra_scripts/SetFixedBase.java`.
 
 ## Two kinds of comparison
 
@@ -61,7 +61,7 @@ A change to the instruction definitions is reviewed with `replay` first. Every g
 
 | File | Contents |
 |---|---|
-| `summary.txt` | language, FP base, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
+| `summary.txt` | language, fixed bases, function / instruction counts, orphan code bytes (instructions outside any function), undefined bytes, error bookmarks, decompile failures |
 | `funcs.txt` | entry address, body size, name of every function |
 | `disasm.txt` | address, bytes and text of every instruction |
 | `pcode.txt` | address, bytes, text and p-code of every instruction, tab-separated |

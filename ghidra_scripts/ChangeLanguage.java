@@ -1,16 +1,19 @@
 // Moves the current program to another language of the same processor and decodes its
-// instructions again at the same addresses. With an FP base, FP-relative operands are shown and
-// resolved as absolute addresses afterwards.
+// instructions again at the same addresses. With fixed base registers, operands relative to them
+// are shown and resolved as absolute addresses afterwards.
 //
 // The program must be open with exclusive access. The change cannot be undone, so work on a copy
 // or have a backup.
 //
-// Asks for the language, the compiler and the FP base in dialogs. Without a user interface the
-// script arguments are: <language id> <compiler spec id> [FP base in hexadecimal]
+// Asks for the language, the compiler and the fixed base registers in dialogs. Without a user
+// interface the script arguments are: <language id> <compiler spec id> [base]...
+// where a base is an item like "fp:80c000" or "r12:808000"; an address alone belongs to FP.
 //@category M32R
 //@menupath Tools.M32R.Change Language...
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalLong;
 
 import ghidra.app.script.GhidraScript;
@@ -29,32 +32,32 @@ import ghidra.program.model.symbol.ReferenceManager;
 import ghidra.program.model.symbol.SourceType;
 import ghidra.program.util.DefaultLanguageService;
 import ghidra.util.Swing;
-import m32r.analysis.FpBaseFinder;
-import m32r.program.FpBase;
+import m32r.analysis.FixedBaseFinder;
+import m32r.program.BaseAssignments;
+import m32r.program.BaseRegister;
+import m32r.program.FixedBase;
 
 public class ChangeLanguage extends GhidraScript {
 
 	private static final String TITLE = "Change Language";
-	private static final String NO_BASE = "none";
 	private static final String STILL_OPEN_MESSAGE =
 		"The program was not closed. Close it and open it again: until then the decompiler " +
 			"uses the previous language.";
-	private static final int HEXADECIMAL = 16;
 	private static final int ARGUMENTS_WITHOUT_BASE = 2;
 
 	@Override
 	public void run() throws Exception {
 		Language language = askLanguage();
 		CompilerSpecID compiler = askCompiler(language);
-		OptionalLong base = askBase(language);
-		if (!isRunningHeadless() && !askYesNo(TITLE, confirmation(language, compiler, base))) {
+		Map<BaseRegister, Long> bases = askBases(language);
+		if (!isRunningHeadless() && !askYesNo(TITLE, confirmation(language, compiler, bases))) {
 			return;
 		}
 
 		List<Reference> primaryUserReferences = findPrimaryUserReferences();
 		currentProgram.setLanguage(language, compiler, true, monitor);
-		if (base.isPresent() && FpBase.isSupported(currentProgram)) {
-			FpBase.change(currentProgram, base.getAsLong(), monitor);
+		if (!bases.isEmpty() && FixedBase.isSupported(currentProgram)) {
+			FixedBase.change(currentProgram, asChanges(bases), monitor);
 		}
 		makePrimaryAgain(primaryUserReferences);
 		println("Language changed to " + language.getLanguageID() + ", compiler " + compiler);
@@ -119,37 +122,46 @@ public class ChangeLanguage extends GhidraScript {
 		return new CompilerSpecID(chosen);
 	}
 
-	/** In a dialog "none" means no base; without a user interface, a missing argument does. */
-	private OptionalLong askBase(Language language) throws Exception {
-		if (isRunningHeadless() && getScriptArgs().length <= ARGUMENTS_WITHOUT_BASE) {
-			return OptionalLong.empty();
+	/** In a dialog "none" means no base; without a user interface, no further argument does. */
+	private Map<BaseRegister, Long> askBases(Language language) throws Exception {
+		String[] arguments = getScriptArgs();
+		if (isRunningHeadless() && arguments.length <= ARGUMENTS_WITHOUT_BASE) {
+			return new EnumMap<>(BaseRegister.class);
 		}
-		String answer = askString(TITLE,
-			"Address FP holds (hexadecimal), or \"" + NO_BASE + "\":", suggestedBase(language)).trim();
-		if (answer.startsWith("0x") || answer.startsWith("0X")) {
-			answer = answer.substring(2);
+		String answer = askString(TITLE, "Fixed base registers, like \"fp:80c000 r12:808000\" " +
+			"(hexadecimal), or \"" + BaseAssignments.NO_BASE + "\":", suggestedBases(language));
+		Map<BaseRegister, Long> bases = new EnumMap<>(BaseRegister.class);
+		if (!answer.trim().equalsIgnoreCase(BaseAssignments.NO_BASE)) {
+			BaseAssignments.parse(answer)
+					.forEach((register, base) -> base.ifPresent(address -> bases.put(register, address)));
 		}
-		return answer.isEmpty() || answer.equalsIgnoreCase(NO_BASE) ? OptionalLong.empty()
-				: OptionalLong.of(Long.parseLong(answer, HEXADECIMAL));
+		return bases;
 	}
 
 	/**
-	 * The base the program has, or else the one its start-up code loads, found by running that
-	 * code with the new language.
+	 * The bases the program has, or else those found for it, with its start-up code run in the
+	 * new language.
 	 */
-	private String suggestedBase(Language language) throws Exception {
-		OptionalLong current = FpBase.get(currentProgram);
-		if (current.isPresent()) {
-			return Long.toHexString(current.getAsLong());
+	private String suggestedBases(Language language) throws Exception {
+		Map<BaseRegister, Long> current = FixedBase.get(currentProgram);
+		if (!current.isEmpty()) {
+			return BaseAssignments.format(current);
 		}
-		Long found = FpBaseFinder.find(currentProgram, language, monitor);
-		return found != null ? Long.toHexString(found) : NO_BASE;
+		return BaseAssignments.format(
+			FixedBaseFinder.basesOf(FixedBaseFinder.find(currentProgram, language, monitor)));
 	}
 
-	private String confirmation(Language language, CompilerSpecID compiler, OptionalLong base) {
-		String baseText = base.isPresent() ? String.format("0x%08X", base.getAsLong()) : "none";
+	private static Map<BaseRegister, OptionalLong> asChanges(Map<BaseRegister, Long> bases) {
+		Map<BaseRegister, OptionalLong> changes = new EnumMap<>(BaseRegister.class);
+		bases.forEach((register, base) -> changes.put(register, OptionalLong.of(base)));
+		return changes;
+	}
+
+	private String confirmation(Language language, CompilerSpecID compiler,
+			Map<BaseRegister, Long> bases) {
 		return "Change " + currentProgram.getName() + " to " + language.getLanguageID() +
-			", compiler " + compiler + ", FP base " + baseText + "?\n\n" +
+			", compiler " + compiler + ", fixed base registers " + BaseAssignments.format(bases) +
+			"?\n\n" +
 			"Every instruction is decoded again. This cannot be undone.\n\n" +
 			"The program is then closed and opened again, so that the decompiler uses the " +
 			"new language. Ghidra asks whether to save it; without saving, the change is lost.";

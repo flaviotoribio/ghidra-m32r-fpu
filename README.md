@@ -74,9 +74,10 @@ Where a microcomputer uses the language of another, the registers and interrupt 
 
 | Analyzer | What it does |
 |---|---|
-| M32R FP Base | Runs the start-up code from the reset vector in the emulator up to its first call, and takes the address FP (R13) holds there as the data base of the program, if it lies in RAM. FP-relative operands are then shown and resolved as absolute addresses, and the decompiler knows the value of FP. The option "Base address" sets the base by hand, in hexadecimal. Runs before anything is disassembled; in a program that already has instructions it changes nothing, and the base is changed with the `SetFpBase` script. |
+| M32R Fixed Base Registers | Finds the registers that hold one data base address for the whole run of the program: FP (R13), R12 or R11. Operands relative to such a register are then shown and resolved as absolute addresses, and the decompiler knows the value of the register. A register is taken as a base only when three things hold: functions do not save it, a large share of the memory accesses with a displacement go through it, and it holds one known address in RAM. That address is what the start-up code, run in the emulator from the reset vector up to its first call, leaves in the register; in an image without start-up code it is the only RAM address the code loads into the register. Each register has an option: "auto" (the default), "disabled", or the address in hexadecimal. Runs before anything is disassembled; in a program that already has instructions it changes nothing, and a base is changed with the `SetFixedBase` script. What it found and why is written to the application log. |
+| M32R Fixed Base Register Writes | Marks every instruction that gives a fixed base register another value, with a warning bookmark of the category "Fixed Base Register". A load of the base itself and the restore of the register from the stack are not marked. Around a marked instruction the addresses shown for operands relative to that register may be wrong: the base is wrong, or it does not hold for that part of the program. |
 | M32R Interrupt Vectors | Runs the external interrupt handler (vector 0x80) in the emulator once per interrupt source and creates the handler function each one leads to, named `isr_<source>`, and the pointer tables on the way. An entry that leads to no handler is typed as a plain double word, so that it is not disassembled. It follows what the handler does, so it works for one table or several. A handler shared by three or more sources is named `isr_unused`, or `restart` where it is the start-up code or a jump to it. Needs one of the per-MCU languages. |
-| M32R Erased Vectors | Types an exception vector that holds erased flash (`FFFFFFFF`) as data. The vectors are entry points, and an erased one would be disassembled as a branch. |
+| M32R Erased Vectors | Types an exception vector that holds erased flash (`FFFFFFFF`) as data. The vectors are entry points, and an erased one would only give a bad instruction (see "Erased flash"). |
 | M32R Peripheral Registers | Defines the special function registers the language names as byte, word and double word data. |
 | M32R Branch Veneers | Creates the uncalled entries of tables of branches to functions. A word is taken as a veneer only if it is a 32-bit `BRA` to the start of a known function and stands next to another veneer or 32-bit `BRA`. Runs late, when the functions are known. |
 | M32R Literal Pools | Removes a function that analysis made out of constants placed after a function, floating-point values for instance, that happen to decode as instructions. It is recognised by its use: nothing calls or jumps to it, and the function before it reads memory at its first address. Functions with a name given by the user or an import are never removed. A removal leaves an analysis bookmark, "Literal Pool"; a function created again at a bookmarked address is kept. |
@@ -123,11 +124,21 @@ The build needs a Ghidra installation and a JDK that Ghidra supports, `rsync` an
 
 Versions and the release steps: [docs/releasing.md](docs/releasing.md).
 
-## FP-relative operands
+## Fixed base registers
 
-Programs that keep a fixed data base address in FP (R13) can have FP-relative operands shown and resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)`. The base is a property of the program, not of the language: it is stored in the context fields `fp_base` and `fp_base_valid`. The "M32R FP Base" analyzer finds it during auto-analysis. Without a base, the operands are shown as `@(disp,FP)`.
+A compiler can be told to keep the address of a data area in a register for the whole run of the program and to reach the variables there with a displacement. CC32R allows R11, R12 and R13 for this; R13 has the alias FP. A program that does so can have the operands relative to such a register shown and resolved as absolute addresses, for example `LDUH R0,@fp(0x00808630)` or `STB R4,@r12(0x00805017)`. Without a base, the operands are shown as `@(disp,FP)` and `@(disp,R12)`.
 
-The base is part of how an instruction is decoded. To set or change it by hand, run the script `SetFpBase.java` (see "Scripts" below): it asks for the address, and in a program that already has instructions it decodes them again with the new base.
+The bases are a property of the program, not of the language. Each of the three registers has two context fields: `fp_base` and `fp_base_valid`, `r12_base` and `r12_base_valid`, `r11_base` and `r11_base_valid`. The "M32R Fixed Base Registers" analyzer finds the bases during auto-analysis. FP keeps its name in a program where another register is the base and FP is an ordinary register.
+
+A base is part of how an instruction is decoded. To set, change or remove one by hand, run the script `SetFixedBase.java` (see "Scripts" below): it asks for the bases, and in a program that already has instructions it decodes them again.
+
+A fixed base is a claim about the whole program. A function that uses the register for something else, as a pointer of its own for instance, shows wrong addresses; the "M32R Fixed Base Register Writes" analyzer marks such places.
+
+When Ghidra upgrades a program to a new version of the language, it decodes every instruction again and discards the context of the program, the bases with it. Run `SetFixedBase.java` once afterwards: it suggests the bases the program had.
+
+## Erased flash
+
+The word `FFFFFFFF` is not decoded as an instruction. The processor would run it as a branch to the word before it, but it is what erased flash holds, and a run of erased flash decoded this way is a chain of branches as long as the run, each one a function that only jumps to the one before. Where code jumps or calls into erased flash, as into a part of the memory that is missing from the image, the listing shows a bad instruction bookmark at the target.
 
 ## Scripts
 
@@ -135,12 +146,12 @@ The module adds two scripts to Ghidra's Script Manager (Window → Script Manage
 
 | Script | What it does |
 |---|---|
-| `SetFpBase.java` | Sets or changes the address FP holds. Suggests the current one. |
-| `ChangeLanguage.java` | Moves the program to another language of the processor: asks for the language, the compiler and the FP base, then shows what it will do and asks to confirm. |
+| `SetFixedBase.java` | Sets, changes or removes the addresses the fixed base registers hold (FP, R12, R11). Asks for them as items like `fp:80c000` or `r12:none`, separated by spaces; an address alone belongs to FP. Suggests the current ones. |
+| `ChangeLanguage.java` | Moves the program to another language of the processor: asks for the language, the compiler and the fixed base registers, then shows what it will do and asks to confirm. |
 
 Both decode the instructions of the program again, at the same addresses. For that the program must be open with exclusive access (not shared with another user or tool), and the change cannot be undone, so have a backup.
 
-Without a user interface the same scripts take their answers as arguments: `SetFpBase.java <base in hex>` and `ChangeLanguage.java <language id> <compiler spec id> [FP base in hex]`.
+Without a user interface the same scripts take their answers as arguments: `SetFixedBase.java [register:]<base in hex>...` and `ChangeLanguage.java <language id> <compiler spec id> [[register:]<base in hex>...]`.
 
 ## Moving a program from another M32R language
 
@@ -154,7 +165,7 @@ A program disassembled with another M32R language can be moved to one of these w
 
 Ghidra generates its assembler ("Patch Instruction") from the language, and every instruction form assembles back to its own bytes. Where an instruction has two encodings the assembler picks the shorter one: a `BL` or `BRA` that fits in 8 bits, an `LDI` whose value fits in 8 bits.
 
-The FP-relative forms depend on the FP base of the program, so they assemble only where that base is set. The form `@(disp,FP)` assembles anywhere and gives the same bytes.
+The forms relative to a fixed base register depend on the base of the program, so they assemble only where that base is set. The form `@(disp,FP)` assembles anywhere and gives the same bytes. `BRA` to the word before it assembles in its 8-bit form only (see "Erased flash").
 
 ## Register names
 

@@ -17,11 +17,11 @@
 | Module compared with the program | Result |
 |---|---|
 | same | the program opens |
-| higher minor | Ghidra offers to upgrade the program and disassembles it again; nothing else is needed |
+| higher minor | Ghidra offers to upgrade the program and disassembles it again. This discards the fixed base registers of the program; the user sets them again with `SetFixedBase.java`, which suggests the ones the program had |
 | higher major | Ghidra needs the old language (an `.lang` file) and a translator; without them the program does not open |
 | lower | the program does not open |
 
-Raise the minor number whenever a change alters how existing bytes decode: instruction lengths, operands, the context register layout or flow. Do not raise it for changes to p-code only, to register descriptions, patterns, analyzers or scripts. Avoid a major change; add a new language ID with a translator instead.
+Raise the minor number whenever a change alters how existing bytes decode: instruction lengths, operands, the context register layout or flow. A change of the size of the context register always needs it: Ghidra stores the context of each instruction form as a number, which a longer register reads in other fields. Because the upgrade costs every user a step, collect such changes and say so in the release notes. Do not raise it for changes to p-code only, to register descriptions, patterns, analyzers or scripts. Avoid a major change; add a new language ID with a translator instead.
 
 ## Making a release
 

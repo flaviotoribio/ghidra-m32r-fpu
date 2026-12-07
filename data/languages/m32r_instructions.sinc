@@ -19,8 +19,30 @@ with Instruction : {
 	Rdest = Rsrc + simm16;
 }
 
+# An ADD3 that changes a fixed base register itself, as the start-up code does to load it, is
+# shown with its operands as they are.
+:"ADD3" Rdest, Rsrc, "#"simm16 is fp_base_valid=1 & op1=0x8 & Rdest & Rdest=13 & op2=0xA & Rsrc & Rsrc=13; simm16 {
+	Rdest = Rsrc + simm16;
+}
+
+:"ADD3" Rdest, Rsrc, "#"simm16 is r12_base_valid=1 & op1=0x8 & Rdest & Rdest=12 & op2=0xA & Rsrc & Rsrc=12; simm16 {
+	Rdest = Rsrc + simm16;
+}
+
+:"ADD3" Rdest, Rsrc, "#"simm16 is r11_base_valid=1 & op1=0x8 & Rdest & Rdest=11 & op2=0xA & Rsrc & Rsrc=11; simm16 {
+	Rdest = Rsrc + simm16;
+}
+
 :"ADD3" Rdest, "fp("FpWord")" is fp_base_valid=1 & op1=0x8 & Rdest & op2=0xA & Rsrc=13; FpWord {
 	Rdest = &FpWord;
+}
+
+:"ADD3" Rdest, "r12("R12Word")" is r12_base_valid=1 & op1=0x8 & Rdest & op2=0xA & Rsrc=12; R12Word {
+	Rdest = &R12Word;
+}
+
+:"ADD3" Rdest, "r11("R11Word")" is r11_base_valid=1 & op1=0x8 & Rdest & op2=0xA & Rsrc=11; R11Word {
+	Rdest = &R11Word;
 }
 
 # ADDI       0100 dest imm8
@@ -90,6 +112,14 @@ with Instruction : {
 
 :"BCLR" BitMask, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x7 & Rsrc=13; FpByte {
 	FpByte = FpByte & ~BitMask;
+}
+
+:"BCLR" BitMask, "@r12("R12Byte")" is r12_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x7 & Rsrc=12; R12Byte {
+	R12Byte = R12Byte & ~BitMask;
+}
+
+:"BCLR" BitMask, "@r11("R11Byte")" is r11_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x7 & Rsrc=11; R11Byte {
+	R11Byte = R11Byte & ~BitMask;
 }
 
 # BEQ        1011 src1 0000 src2 | disp16
@@ -166,7 +196,9 @@ with Instruction : {
 }
 
 # BRA        1111 1111 disp24
-:"BRA" Target24 is opcode8w=0xFF & Target24 {
+# The word 0xFFFFFFFF, a branch to the word before it, is left out: it is what erased flash
+# holds. Decoded, a run of erased flash would be a chain of branches as long as the run.
+:"BRA" Target24 is opcode8w=0xFF & NotErased & Target24 {
 	goto Target24;
 }
 
@@ -178,6 +210,14 @@ with Instruction : {
 
 :"BSET" BitMask, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x6 & Rsrc=13; FpByte {
 	FpByte = FpByte | BitMask;
+}
+
+:"BSET" BitMask, "@r12("R12Byte")" is r12_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x6 & Rsrc=12; R12Byte {
+	R12Byte = R12Byte | BitMask;
+}
+
+:"BSET" BitMask, "@r11("R11Byte")" is r11_base_valid=1 & op1=0xA & bitop=0 & BitMask & op2=0x6 & Rsrc=11; R11Byte {
+	R11Byte = R11Byte | BitMask;
 }
 
 # BTST       0000 0 bitpos 1111 src
@@ -277,6 +317,14 @@ with Instruction : {
 	Rdest = FpWord;
 }
 
+:"LD" Rdest, "@r12("R12Word")" is r12_base_valid=1 & op1=0xA & Rdest & op2=0xC & Rsrc=12; R12Word {
+	Rdest = R12Word;
+}
+
+:"LD" Rdest, "@r11("R11Word")" is r11_base_valid=1 & op1=0xA & Rdest & op2=0xC & Rsrc=11; R11Word {
+	Rdest = R11Word;
+}
+
 # LD24       1110 dest imm24
 :"LD24" Rdestw, "#"imm24 is op1w=0xE & Rdestw & imm24 {
 	Rdestw = imm24;
@@ -297,6 +345,14 @@ with Instruction : {
 	Rdest = sext(FpByte);
 }
 
+:"LDB" Rdest, "@r12("R12Byte")" is r12_base_valid=1 & op1=0xA & Rdest & op2=0x8 & Rsrc=12; R12Byte {
+	Rdest = sext(R12Byte);
+}
+
+:"LDB" Rdest, "@r11("R11Byte")" is r11_base_valid=1 & op1=0xA & Rdest & op2=0x8 & Rsrc=11; R11Byte {
+	Rdest = sext(R11Byte);
+}
+
 # LDH        0010 dest 1010 src
 :"LDH" Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xA & Rsrc {
 	Rdest = sext(*:2 Rsrc);
@@ -310,6 +366,14 @@ with Instruction : {
 
 :"LDH" Rdest, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0xA & Rsrc=13; FpHalf {
 	Rdest = sext(FpHalf);
+}
+
+:"LDH" Rdest, "@r12("R12Half")" is r12_base_valid=1 & op1=0xA & Rdest & op2=0xA & Rsrc=12; R12Half {
+	Rdest = sext(R12Half);
+}
+
+:"LDH" Rdest, "@r11("R11Half")" is r11_base_valid=1 & op1=0xA & Rdest & op2=0xA & Rsrc=11; R11Half {
+	Rdest = sext(R11Half);
 }
 
 # LDI        0110 dest imm8
@@ -337,6 +401,14 @@ with Instruction : {
 	Rdest = zext(FpByte);
 }
 
+:"LDUB" Rdest, "@r12("R12Byte")" is r12_base_valid=1 & op1=0xA & Rdest & op2=0x9 & Rsrc=12; R12Byte {
+	Rdest = zext(R12Byte);
+}
+
+:"LDUB" Rdest, "@r11("R11Byte")" is r11_base_valid=1 & op1=0xA & Rdest & op2=0x9 & Rsrc=11; R11Byte {
+	Rdest = zext(R11Byte);
+}
+
 # LDUH       0010 dest 1011 src
 :"LDUH" Rdest, "@"Rsrc is op1=0x2 & Rdest & op2=0xB & Rsrc {
 	Rdest = zext(*:2 Rsrc);
@@ -350,6 +422,14 @@ with Instruction : {
 
 :"LDUH" Rdest, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rdest & op2=0xB & Rsrc=13; FpHalf {
 	Rdest = zext(FpHalf);
+}
+
+:"LDUH" Rdest, "@r12("R12Half")" is r12_base_valid=1 & op1=0xA & Rdest & op2=0xB & Rsrc=12; R12Half {
+	Rdest = zext(R12Half);
+}
+
+:"LDUH" Rdest, "@r11("R11Half")" is r11_base_valid=1 & op1=0xA & Rdest & op2=0xB & Rsrc=11; R11Half {
+	Rdest = zext(R11Half);
 }
 
 # LOCK       0010 dest 1101 src
@@ -628,8 +708,16 @@ with Instruction : {
 	*:4 address = Rsrc1;
 }
 
-:"ST" Rsrc1, "@fp("FpWord")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x4 & Rsrc2=13; FpWord {
+:"ST" Rsrc1, "@fp("FpWord")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x4 & Rsrc=13; FpWord {
 	FpWord = Rsrc1;
+}
+
+:"ST" Rsrc1, "@r12("R12Word")" is r12_base_valid=1 & op1=0xA & Rsrc1 & op2=0x4 & Rsrc=12; R12Word {
+	R12Word = Rsrc1;
+}
+
+:"ST" Rsrc1, "@r11("R11Word")" is r11_base_valid=1 & op1=0xA & Rsrc1 & op2=0x4 & Rsrc=11; R11Word {
+	R11Word = Rsrc1;
 }
 
 # STB        0010 src1 0000 src2
@@ -643,8 +731,16 @@ with Instruction : {
 	*:1 address = Rsrc1:1;
 }
 
-:"STB" Rsrc1, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x0 & Rsrc2=13; FpByte {
+:"STB" Rsrc1, "@fp("FpByte")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x0 & Rsrc=13; FpByte {
 	FpByte = Rsrc1:1;
+}
+
+:"STB" Rsrc1, "@r12("R12Byte")" is r12_base_valid=1 & op1=0xA & Rsrc1 & op2=0x0 & Rsrc=12; R12Byte {
+	R12Byte = Rsrc1:1;
+}
+
+:"STB" Rsrc1, "@r11("R11Byte")" is r11_base_valid=1 & op1=0xA & Rsrc1 & op2=0x0 & Rsrc=11; R11Byte {
+	R11Byte = Rsrc1:1;
 }
 
 # STH        0010 src1 0010 src2
@@ -665,8 +761,16 @@ with Instruction : {
 	*:2 address = Rsrc1:2;
 }
 
-:"STH" Rsrc1, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x2 & Rsrc2=13; FpHalf {
+:"STH" Rsrc1, "@fp("FpHalf")" is fp_base_valid=1 & op1=0xA & Rsrc1 & op2=0x2 & Rsrc=13; FpHalf {
 	FpHalf = Rsrc1:2;
+}
+
+:"STH" Rsrc1, "@r12("R12Half")" is r12_base_valid=1 & op1=0xA & Rsrc1 & op2=0x2 & Rsrc=12; R12Half {
+	R12Half = Rsrc1:2;
+}
+
+:"STH" Rsrc1, "@r11("R11Half")" is r11_base_valid=1 & op1=0xA & Rsrc1 & op2=0x2 & Rsrc=11; R11Half {
+	R11Half = Rsrc1:2;
 }
 
 # SUB        0000 dest 0010 src

@@ -1,7 +1,8 @@
 # Emulator tests: one instruction sequence per line, run from address 0x1000.
 #
 # name <TAB> code (hex) <TAB> state before <TAB> state expected after
-# State items are separated by spaces: REGISTER=hex, or [address:size]=hex for memory (big endian).
+# State items are separated by spaces: REGISTER=hex, [address:size]=hex for memory (big endian),
+# or context_field=hex in the state before.
 # The sequence runs until the program counter leaves it.
 
 # --- add / subtract with carry, overflow
@@ -148,6 +149,13 @@ utof_large	D100 4040	R1=FFFFFFFF	R0=4F800000
 fp_lduh	A0BD 0630	[808630:2]=BEEF	R0=BEEF
 fp_bset	A16D 0630	[808630:1]=0	[808630:1]=40
 fp_add3_address	80AD 0630	R0=0	R0=808630
+fp_add3_changes_fp	8DAD 8000	FP=810000	FP=808000
+
+# --- operands relative to R12 and R11 as fixed bases (a test sets the context fields it needs)
+r12_lduh	A0BC 0630	r12_base=80C000 r12_base_valid=1 [80C630:2]=BEEF	R0=BEEF
+r12_add3_address	80AC 0630	r12_base=80C000 r12_base_valid=1 R0=0	R0=80C630
+r11_stb	A00B 0010	r11_base=804000 r11_base_valid=1 R0=5A	[804010:1]=5A
+r12_without_base	A0BC 0630	R12=2000 [2630:2]=BEEF	R0=BEEF
 
 # --- jump through a table of branches (BL to the next word, ADD R14,Rn, JMP R14)
 jump_table_second_entry	7E01 F000 0EA1 1FCE 7F02 F000 7F03 F000	R1=8	R14=100C PC=1018
